@@ -1,0 +1,18 @@
+{
+  "name": "BFGI Smart Lab",
+  "short_name": "SmartLab",
+  "description": "BFGI Block-C Lab Management System - Student Check-In, Complaint & Teacher Dashboard",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#667eea",
+  "theme_color": "#667eea",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3069/3069172.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

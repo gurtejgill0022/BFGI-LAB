@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BFGI Smart Lab - Teacher Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f7fa; padding: 20px; }
+        
+        .login-box { 
+            max-width: 400px; margin: 100px auto; background: white; 
+            padding: 30px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        .dashboard { display: none; }
+        
+        h1 { color: #333; margin-bottom: 10px; }
+        .subtitle { color: #666; margin-bottom: 25px; font-size: 14px; }
+        
+        input {
+            width: 100%; padding: 12px; margin-bottom: 15px;
+            border: 2px solid #ddd; border-radius: 8px; font-size: 16px;
+        }
+        button {
+            width: 100%; padding: 14px; background: #667eea; color: white;
+            border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer;
+        }
+        button:hover { background: #5568d3; }
+        
+        .header { 
+            background: white; padding: 20px; border-radius: 15px; 
+            margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .logout { 
+            width: auto; padding: 10px 20px; background: #dc3545; 
+            font-size: 14px;
+        }
+        
+        .lab-code-box {
+            background: #fff3cd; padding: 15px; border-radius: 10px; 
+            margin-bottom: 20px; border-left: 4px solid #ffc107;
+        }
+        .lab-code-box h3 { margin-bottom: 10px; color: #856404; font-size: 16px; }
+        .lab-code-input { 
+            width: 200px; display: inline-block; margin-right: 10px; 
+            padding: 10px; font-size: 14px;
+        }
+        .lab-code-btn { 
+            width: auto; padding: 10px 20px; font-size: 14px; 
+            display: inline-block;
+        }
+        
+        .stats { 
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+            gap: 15px; margin-bottom: 20px;
+        }
+        .stat-card { 
+            background: white; padding: 20px; border-radius: 15px; 
+            text-align: center; box-shadow: 0 2px

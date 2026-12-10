@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BFGI Smart Lab - Complete App</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh; padding: 20px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .container {
+            max-width: 500px; width: 100%; background: white;
+            border-radius: 20px; padding: 40px 30px; text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        h1 { color: #333; margin-bottom: 10px; font-size: 28px; }
+        .subtitle { color: #666; margin-bottom: 40px; font-size: 15px; }
+        
+        .app-btn {
+            width: 100%; padding: 20px; margin-bottom: 20px;
+            border: none; border-radius: 12px; font-size: 20px;
+            font-weight: bold; cursor: pointer; transition: all 0.3s;
+        }
+        .student-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .teacher-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        .app-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        
+        .icon { font-size: 50px; margin-bottom: 10px; }
+        .footer { margin-top: 30px; color: #999; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💻 BFGI SMART LAB</h1>
+        <p class="subtitle">Block-C, Bathinda | Lab Management System</p>
+        
+        <button class="app-btn student-btn" onclick="window.location.href='student.html'">
+            <div class="icon">👨‍🎓</div>
+            STUDENT APP
+            <div style="font-size: 14px; margin-top: 5px; font-weight: normal;">Check-In & Complaint</div>
+        </button>
+        
+        <button class="app-btn teacher-btn" onclick="window.location.href='teacher.html'">
+            <div class="icon">👨‍🏫</div>
+            TEACHER DASHBOARD
+            <div style="font-size: 14px; margin-top: 5px; font-weight: normal;">Monitor & Manage</div>
+        </button>
+        
+        <div class="footer">
+            Lab Assistant: GURTEJ SINGH GILL<br>
+            📱 +91 95010 16824
+        </div>
+    </div>
+</body>
+</html>

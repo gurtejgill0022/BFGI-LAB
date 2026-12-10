@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BFGI Smart Lab - Student</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        
+        .code-screen {
+            max-width: 500px; margin: 100px auto; background: white; 
+            padding: 40px 30px; border-radius: 20px; text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .code-screen h2 { color: #333; margin-bottom: 15px; font-size: 26px; }
+        .code-screen p { color: #666; margin-bottom: 25px; font-size: 15px; }
+        .code-input {
+            width: 100%; padding: 15px; border: 3px solid #ddd; border-radius: 12px; 
+            font-size: 20px; text-align: center; text-transform: uppercase;
+            margin-bottom: 15px; font-weight: bold; letter-spacing: 2px;
+        }
+        .code-input:focus { outline: none; border-color: #667eea; }
+        .code-btn {
+            width: 100%; padding: 15px; background: #667eea; color: white;
+            border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer;
+        }
+        .code-btn:active { transform: scale(0.98); }
+        .code-error { color: #dc3545; margin-top: 15px; font-weight: bold; display: none; }
+        .lock-icon { font-size: 60px; margin-bottom: 20px; }
+        
+        .container { max-width: 500px; margin: 0 auto; background: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        h1 { text-align: center; color: #333; margin-bottom: 10px; font-size: 24px; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 30px; font-size: 14px; }
+        .lab-assistant { background: #e7f3ff; border-left: 4px solid #007bff; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; }
+        .lab-assistant strong { color: #004085; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 30px; }
+        .tab { flex: 1; padding: 15px; border: none; background: #f0f0f0; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .tab.active { background: #667eea; color: white; }
+        .form-section { display: none; }
+        .form-section.active { display: block; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: #333; font-weight: 600; }
+        input, select { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 10px; font-size: 16px; }
+        input:focus, select:focus { outline: none; border-color: #667eea; }
+        button { width: 100%; padding: 15px; background: #667eea; color: white; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        button:active { transform: scale(0.98); }
+        .message { padding: 15px; border-radius: 10px; margin-top: 20px; text-align: center; font-weight: bold; display: none; }
+        .success { background: #d4edda; color: #155724; border: 2px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 2px solid #f5c6cb; }
+        .info-box { background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <!-- LAB CODE SCREEN - PEHLA EH DIKHU -->
+    <div id="codeScreen" class="code-screen">
+        <div class="lock-icon">🔐</div>
+        <h2>Lab Access Code</h2>
+        <p>Teacher ton aaj da code pucho<br>Lab ch hi app chalegi</p>
+        <input type="text" id="enterCode" placeholder="CODE DAALO" class="code-input" maxlength="10">
+        <button onclick="checkLabCode()" class="code-btn">Enter Lab</button>
+        <p id="codeError" class="code-error"></p>
+    </div>
+
+    <!-- MAIN APP - CODE SAHI HON TE HI DIKHU -->
+    <div id="mainApp" class="container" style="display: none;">
+        <h1>💻 BFGI SMART LAB</h1>
+        <p class="subtitle">Block-C, Bathinda | Lab Management System</p>
+        
+        <div class="lab-assistant">
+            <strong>Lab Assistant:</strong> GURTEJ SINGH GILL<br>
+            <strong>📱 Contact:</strong> +91 95010 16824
+            <a href="tel:+919501016824" style="background: #28a745; color: white; padding: 5px 12px; border-radius: 5px; text-decoration: none; margin-left: 10px; font-size: 13px;">Call</a>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('checkin')">✅ Check-In</button>
+            <button class="tab" onclick="switchTab('complaint')">⚠️ Complaint</button>
+        </div>
+
+        <div id="checkin" class="form-section active">
+            <div class="info-box">
+                ℹ️ PC select karo te apna naam likh ke Check-In karo
+            </div>
+            <div class="form-group">
+                <label>Apna Naam</label>
+                <input type="text" id="name" placeholder="Naam likho">
+            </div>
+            <div class="form-group">
+                <label>Roll Number</label>
+                <input type="text" id="roll" placeholder="Roll number">
+            </div>
+            <div class="form-group">
+                <label>PC Number Select Karo</label>
+                <select id="pc">
+                    <option value="">PC Chuno...</option>
+                    <option value="PC-01">PC-01</option>
+                    <option value="PC-02">PC-02</option>
+                    <option value="PC-03">PC-03</option>
+                    <option value="PC-04">PC-04</option>
+                    <option value="PC-05">PC-05</option>
+                    <option value="PC-06">PC-06</option>
+                    <option value="PC-07">PC-07</option>
+                    <option value="PC-08">PC-08</option>
+                    <option value="PC-09">PC-09</option>
+                    <option value="PC-10">PC-10</option>
+                    <option value="PC-11">PC-11</option>
+                    <option value="PC-12">PC-12</option>
+                    <option value="PC-13">PC-13</option>
+                    <option value="PC-14">PC-14</option>
+                    <option value="PC-15">PC-15</option>
+                    <option value="PC-16">PC-16</option>
+                    <option value="PC-17">PC-17</option>
+                    <option value="PC-18">PC-18</option>
+                    <option value="PC-19">PC-19</option>
+                    <option value="PC-20">PC-20</option>
+                    <option value="PC-21">PC-21</option>
+                    <option value="PC-22">PC-22</option>
+                    <option value="PC-23">PC-23</option>
+                    <option value="PC-24">PC-24</option>
+                    <option value="PC-25">PC-25</option>
+                    <option value="PC-26">PC-26</option>
+                    <option value="PC-27">PC-27</option>
+                    <option value="PC-28">PC-28</option>
+                    <option value="PC-29">PC-29</option>
+                    <option value="PC-30">PC-30</option>
+                </select>
+            </div>
+            <button onclick="doCheckIn()">Check-In Karo</button>
+        </div>
+
+        <div id="complaint" class="form-section">
+            <div class="info-box">
+                ⚠️ Je PC kharab hai, complaint karo - Lab Assistant nu turant msg jana
+            </div>
+            <div class="form-group">
+                <label>Apna Naam</label>
+                <input type="text" id="c-name" placeholder="Naam likho">
+            </div>
+            <div class="form-group">
+                <label>Roll Number</label>
+                <input type="text" id="c-roll" placeholder="Roll number">
+            </div>
+            <div class="form-group">
+                <label>PC Number Select Karo</label>
+                <select id="pc-complaint">
+                    <option value="">PC Chuno...</option>
+                    <option value="PC-01">PC-01</option>
+                    <option value="PC-02">PC-02</option>
+                    <option value="PC-03">PC-03</option>
+                    <option value="PC-04">PC-04</option>
+                    <option value="PC-05">PC-05</option>
+                    <option value="PC-06">PC-06</option>
+                    <option value="PC-07">PC-07</option>
+                    <option value="PC-08">PC-08</option>
+                    <option value="PC-09">PC-09</option>
+                    <option value="PC-10">PC-10</option>
+                    <option value="PC-11">PC-11</option>
+                    <option value="PC-12">PC-12</option>
+                    <option value="PC-13">PC-13</option>
+                    <option value="PC-14">PC-14</option>
+                    <option value="PC-15">PC-15</option>
+                    <option value="PC-16">PC-16</option>
+                    <option value="PC-17">PC-17</option>
+                    <option value="PC-18">PC-18</option>
+                    <option value="PC-19">PC-19</option>
+                    <option value="PC-20">PC-20</option>
+                    <option value="PC-21">PC-21</option>
+                    <option value="PC-22">PC-22</option>
+                    <option value="PC-23">PC-23</option>
+                    <option value="PC-24">PC-24</option>
+                    <option value="PC-25">PC-25</option>
+                    <option value="PC-26">PC-26</option>
+                    <option value="PC-27">PC-27</option>
+                    <option value="PC-28">PC-28</option>
+                    <option value="PC-29">PC-29</option>
+                    <option value="PC-30">PC-30</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Ki Problem Hai?</label>
+                <select id="problem">
+                    <option value="">Problem chuno...</option>
+                    <option value="Monitor not working">Monitor nahi chal raha</option>
+                    <option value="Keyboard not working">Keyboard kharab hai</option>
+                    <option value="Mouse not working">Mouse kharab hai</option>
+                    <option value="Internet not working">Internet nahi chal raha</option>
+                    <option value="System not starting">System start nahi ho raha</option>
+                    <option value="Other">Hor koi problem</option>
+                </select>
+            </div>
+            <button onclick="doComplaint()">Complaint Karo</button>
+        </div>
+
+        <div id="msg" class="message"></div>
+    </div>
+
+    <script>
+        // LAB CODE CHECK - NAVA FUNCTION
+        function checkLabCode() {
+            const entered = document.getElementById('enterCode').value.trim().toUpperCase();
+            const correctCode = localStorage.getItem('bfgi_lab_code');
+            const codeDate = localStorage.getItem('bfgi_lab_code_date');
+            const today = new Date().toDateString();
+            
+            const errorEl = document.getElementById('codeError');
+            
+            if (!correctCode || codeDate !== today) {
+                errorEl.textContent = '❌ Teacher ne aaj da code set nahi kita!\nLab ch jaake pucho';
+                errorEl.style.display = 'block';
+                return;
+            }
+            
+            if (entered === correctCode.toUpperCase()) {
+                document.getElementById('codeScreen').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+            } else {
+                errorEl.textContent = '❌ Galat Code! Teacher ton sahi code pucho';
+                errorEl.style.display = 'block';
+                document.getElementById('enterCode').value = '';
+            }
+        }
+
+        // Enter key te vi submit ho jave
+        document.getElementById('enterCode').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkLabCode();
+        });
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tab).classList.add('active');
+            document.getElementById('msg').style.display = 'none';
+        }
+
+        function showMsg(text, type) {
+            const msg = document.getElementById('msg');
+            msg.textContent = text;
+            msg.className = 'message ' + type;
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 3000);
+        }
+
+        function doCheckIn() {
+            const name = document.getElementById('name').value.trim();
+            const roll = document.getElementById('roll').value.trim();
+            const pc = document.getElementById('pc').value;
+            if (!name || !roll || !pc) { showMsg('Saare fields bharo!', 'error'); return; }
+            
+            const checkins = JSON.parse(localStorage.getItem('lab_checkins') || '[]');
+            checkins.push({ name: name, rollNumber: roll, pcNumber: pc, timestamp: new Date().toISOString() });
+            localStorage.setItem('lab_checkins', JSON.stringify(checkins));
+            showMsg('✅ Check-In Ho Gaya! ' + pc, 'success');
+            document.getElementById('name').value = '';
+            document.getElementById('roll').value = '';
+            document.getElementById('pc').value = '';
+        }
+
+        function doComplaint() {
+            const name = document.getElementById('c-name').value.trim();
+            const roll = document.getElementById('c-roll').value.trim();
+            const pc = document.getElementById('pc-complaint').value;
+            const prob = document.getElementById('problem').value;
+            if (!name || !roll || !pc || !prob) { showMsg('Saare fields bharo!', 'error'); return; }
+            
+            const complaints = JSON.parse(localStorage.getItem('lab_complaints') || '[]');
+            complaints.push({ name: name, rollNumber: roll, pcNumber: pc, problem: prob, timestamp: new Date().toISOString() });
+            localStorage.setItem('lab_complaints', JSON.stringify(complaints));
+            
+            // WHATSAPP ALERT - TERE NUMBER TE MSG JANA
+            const msg = `🚨 *BFGI LAB COMPLAINT* 🚨%0A%0A*PC:* ${pc}%0A*Problem:* ${prob}%0A*Student:* ${name}%0A*Roll:* ${roll}%0A*Time:* ${new Date().toLocaleString('en-IN')}%0A%0A_Jaldi check kar lao_`
+            window.open(`https://wa.me/919501016824?text=${msg}`, '_blank');
+            
+            showMsg('⚠️ Complaint Registered! WhatsApp te alert bhej ditta', 'success');
+            document.getElementById('c-name').value = '';
+            document.getElementById('c-roll').value = '';
+            document.getElementById('pc-complaint').value = '';
+            document.getElementById('problem').value = '';
+        }
+    </script>
+</body>
+</html>
