@@ -4,284 +4,211 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BFGI Smart Lab - Teacher Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: Arial, sans-serif; background: #f5f7fa; padding: 20px; }
-        .login-box { max-width: 400px; margin: 100px auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
-        .dashboard { display: none; }
-        h1 { color: #333; margin-bottom: 10px; }
-        .subtitle { color: #666; margin-bottom: 25px; font-size: 14px; }
-        input { width: 100%; padding: 12px; margin-bottom: 15px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px; }
-        button { width: 100%; padding: 14px; background: #667eea; color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; }
-        button:hover { background: #5568d3; }
-        .header { background: white; padding: 20px; border-radius: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
-        .logout { width: auto; padding: 10px 20px; background: #dc3545; font-size: 14px; }
-        .lab-code-box { background: #fff3cd; padding: 15px; border-radius: 10px; margin-bottom: 20px; border-left: 4px solid #ffc107; }
-        .lab-code-box h3 { margin-bottom: 10px; color: #856404; font-size: 16px; }
-        .lab-code-input { width: 200px; display: inline-block; margin-right: 10px; padding: 10px; font-size: 14px; }
-        .lab-code-btn { width: auto; padding: 10px 20px; font-size: 14px; display: inline-block; }
-        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
-        .stat-card { background: white; padding: 20px; border-radius: 15px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
-        .stat-number { font-size: 36px; font-weight: bold; margin-bottom: 5px; }
-        .stat-label { color: #666; font-size: 14px; }
-        .working { color: #28a745; }
-        .not-working { color: #dc3545; }
-        .occupied { color: #007bff; }
-        .present { color: #28a745; }
-        .section { background: white; padding: 25px; border-radius: 15px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
-        .section h2 { margin-bottom: 20px; color: #333; font-size: 20px; }
-        .pc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px; }
-        .pc-box { padding: 15px 5px; border-radius: 8px; text-align: center; font-weight: bold; font-size: 13px; border: 2px solid #ddd; background: #f8f9fa; }
-        .pc-box.working { background: #d4edda; border-color: #28a745; color: #155724; }
-        .pc-box.not-working { background: #f8d7da; border-color: #dc3545; color: #721c24; cursor: pointer; }
-        .pc-box.occupied { background: #cce5ff; border-color: #007bff; color: #004085; cursor: pointer; }
-        .legend { display: flex; gap: 20px; margin-top: 15px; font-size: 14px; justify-content: center; flex-wrap: wrap; }
-        .legend-item { display: flex; align-items: center; gap: 5px; }
-        .dot { width: 12px; height: 12px; border-radius: 50%; }
-        .complaint-item { background: #fff3cd; border-left: 4px solid #dc3545; padding: 15px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-        .complaint-info { flex: 1; }
-        .complaint-pc { font-weight: bold; color: #721c24; margin-bottom: 5px; }
-        .complaint-meta { font-size: 13px; color: #666; }
-        .resolve-btn { width: auto; padding: 8px 15px; background: #28a745; font-size: 14px; margin-left: 10px; }
-        .checkin-item { background: #e7f3ff; border-left: 4px solid #007bff; padding: 12px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-        .checkin-info { flex: 1; }
-        .checkin-pc { font-weight: bold; color: #004085; margin-bottom: 3px; }
-        .checkin-meta { font-size: 13px; color: #666; }
-        .checkout-btn { width: auto; padding: 8px 15px; background: #6c757d; font-size: 14px; margin-left: 10px; }
-        .attendance-box { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
-        .present-list, .absent-list { background: #f8f9fa; padding: 15px; border-radius: 10px; max-height: 300px; overflow-y: auto; }
-        .present-list { border-left: 4px solid #28a745; }
-        .absent-list { border-left: 4px solid #6c757d; }
-        .attendance-header { font-weight: bold; margin-bottom: 10px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
-        .student-item { background: white; padding: 10px; border-radius: 6px; margin-bottom: 8px; font-size: 14px; }
-        .student-name { font-weight: bold; color: #333; }
-        .student-roll { color: #666; font-size: 13px; }
-        .student-pc { color: #007bff; font-size: 12px; margin-top: 3px; }
-        .export-buttons { text-align: center; margin-top: 20px; }
-        .export-btn { width: auto; padding: 12px 30px; font-size: 16px; margin: 5px; display: inline-block; }
-        .error { color: #dc3545; text-align: center; margin-top: 10px; display: none; }
-        @media (max-width: 768px) { .attendance-box { grid-template-columns: 1fr; } }
+        body {
+            background: #f3f4f6;
+            font-family: 'Inter', sans-serif;
+        }
     </style>
 </head>
-<body>
-    <div id="loginScreen" class="login-box">
-        <h1>🔐 Teacher Login</h1>
-        <p class="subtitle">BFGI Smart Lab Dashboard</p>
-        <input type="password" id="password" placeholder="Password daalo">
-        <button onclick="login()">Login Karo</button>
-        <p id="error" class="error">Galat password!</p>
-    </div>
-    <div id="dashboard" class="dashboard">
-        <div class="header">
-            <div>
-                <h1>💻 BFGI SMART LAB DASHBOARD</h1>
-                <p class="subtitle">Block-C, Bathinda | Real-time Monitoring</p>
-            </div>
-            <button class="logout" onclick="logout()">Logout</button>
-        </div>
-        <div class="lab-code-box">
-            <h3>🔑 Aaj Da Lab Access Code</h3>
-            <input type="text" id="labCode" placeholder="Code set karo (e.g. LAB123)" class="lab-code-input">
-            <button onclick="setLabCode()" class="lab-code-btn">Set Karo</button>
-            <p style="font-size: 13px; color: #666; margin-top: 8px;">Current Code: <strong id="currentCode">Not Set</strong> | Students nu class ch dass deo</p>
-        </div>
-        <div class="stats">
-            <div class="stat-card"><div class="stat-number">30</div><div class="stat-label">Total PCs</div></div>
-            <div class="stat-card"><div class="stat-number working" id="workingCount">30</div><div class="stat-label">✅ Working</div></div>
-            <div class="stat-card"><div class="stat-number not-working" id="notWorkingCount">0</div><div class="stat-label">❌ Not Working</div></div>
-            <div class="stat-card"><div class="stat-number occupied" id="occupiedCount">0</div><div class="stat-label">👨‍💻 Occupied</div></div>
-            <div class="stat-card"><div class="stat-number present" id="presentCount">0</div><div class="stat-label">✅ Present Students</div></div>
-        </div>
-        <div class="section">
-            <h2>📋 Aaj Di Attendance</h2>
-            <div class="attendance-box">
-                <div class="present-list">
-                    <div class="attendance-header"><span>✅ Present Students</span><span id="presentCount2" style="color: #28a745;">0</span></div>
-                    <div id="presentList"></div>
+<body class="p-6">
+    
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-800">BFGI Smart Lab</h1>
+                    <p class="text-gray-600 mt-1">Teacher Dashboard - Live Attendance</p>
                 </div>
-                <div class="absent-list">
-                    <div class="attendance-header"><span>❌ Absent PCs</span><span id="absentCount" style="color: #6c757d;">30</span></div>
-                    <div id="absentList"></div>
+                <div class="text-right">
+                    <p class="text-sm text-gray-500">Date</p>
+                    <p id="currentDate" class="text-xl font-bold text-blue-600"></p>
                 </div>
             </div>
-            <div class="export-buttons">
-                <button onclick="exportAttendance()" class="export-btn" style="background: #17a2b8;">📥 Download Attendance Excel</button>
-                <button onclick="exportComplaints()" class="export-btn" style="background: #dc3545;">📥 Download Complaints Excel</button>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            <div class="bg-white rounded-xl shadow p-6">
+                <p class="text-gray-500 text-sm">Total Punched</p>
+                <p id="totalCount" class="text-4xl font-bold text-blue-600 mt-2">0</p>
+            </div>
+            <div class="bg-white rounded-xl shadow p-6">
+                <p class="text-gray-500 text-sm">Unlocked PCs</p>
+                <p id="unlockedCount" class="text-4xl font-bold text-green-600 mt-2">0</p>
+            </div>
+            <div class="bg-white rounded-xl shadow p-6">
+                <button id="unlockAllBtn" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 rounded-lg transition">
+                    🔓 UNLOCK ALL PCs
+                </button>
             </div>
         </div>
-        <div class="section">
-            <h2>🖥️ PC Status Grid - PC-01 to PC-30</h2>
-            <div class="pc-grid" id="pcGrid"></div>
-            <div class="legend">
-                <div class="legend-item"><div class="dot" style="background: #28a745;"></div><span>Hara = Working</span></div>
-                <div class="legend-item"><div class="dot" style="background: #dc3545;"></div><span>Lal = Not Working</span></div>
-                <div class="legend-item"><div class="dot" style="background: #007bff;"></div><span>Neela = Occupied</span></div>
+
+        <!-- Student List -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold text-gray-800">Today's Attendance</h2>
+                <button id="refreshBtn" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg">
+                    🔄 Refresh
+                </button>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50 border-b-2">
+                        <tr>
+                            <th class="text-left p-4 font-semibold">Roll No.</th>
+                            <th class="text-left p-4 font-semibold">Punch Time</th>
+                            <th class="text-left p-4 font-semibold">Status</th>
+                            <th class="text-center p-4 font-semibold">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTable">
+                        <tr>
+                            <td colspan="4" class="text-center p-8 text-gray-500">
+                                No students punched yet...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
-        <div class="section"><h2>⚠️ Active Complaints</h2><div id="complaintsList"></div></div>
-        <div class="section"><h2>✅ Aaj De Check-Ins</h2><div id="checkinsList"></div></div>
     </div>
-    <script>
-        const PASSWORD = 'admin123';
-        function login() {
-            const pass = document.getElementById('password').value;
-            if (pass === PASSWORD) {
-                document.getElementById('loginScreen').style.display = 'none';
-                document.getElementById('dashboard').style.display = 'block';
-                loadDashboard();
-                setInterval(loadDashboard, 3000);
-            } else {
-                document.getElementById('error').style.display = 'block';
-                setTimeout(() => document.getElementById('error').style.display = 'none', 3000);
-            }
-        }
-        function logout() {
-            document.getElementById('dashboard').style.display = 'none';
-            document.getElementById('loginScreen').style.display = 'block';
-            document.getElementById('password').value = '';
-        }
-        function setLabCode() {
-            const code = document.getElementById('labCode').value.trim();
-            if (!code) { alert('Code daalo!'); return; }
-            localStorage.setItem('bfgi_lab_code', code);
-            localStorage.setItem('bfgi_lab_code_date', new Date().toDateString());
-            document.getElementById('currentCode').textContent = code;
-            document.getElementById('labCode').value = '';
-            alert('✅ Lab Code Set: ' + code + '\n\nStudents nu class ch dass deo.\nGhar te app nahi chalu bina code de.');
-        }
-        function exportAttendance() {
-            const checkins = JSON.parse(localStorage.getItem('lab_checkins') || '[]');
-            if (checkins.length === 0) { alert('Koi attendance data nahi!'); return; }
-            let csv = 'Name,Roll Number,PC Number,Date,Time\n';
-            checkins.forEach(c => {
-                const date = new Date(c.timestamp);
-                csv += `"${c.name}","${c.rollNumber}","${c.pcNumber}","${date.toLocaleDateString('en-IN')}","${date.toLocaleTimeString('en-IN')}"\n`;
-            });
-            downloadCSV(csv, 'BFGI_Attendance_' + new Date().toLocaleDateString('en-IN').replace(/\//g,'-') + '.csv');
-        }
-        function exportComplaints() {
-            const complaints = JSON.parse(localStorage.getItem('lab_complaints') || '[]');
-            if (complaints.length === 0) { alert('Koi complaint nahi!'); return; }
-            let csv = 'Name,Roll Number,PC Number,Problem,Date,Time\n';
-            complaints.forEach(c => {
-                const date = new Date(c.timestamp);
-                csv += `"${c.name}","${c.rollNumber}","${c.pcNumber}","${c.problem}","${date.toLocaleDateString('en-IN')}","${date.toLocaleTimeString('en-IN')}"\n`;
-            });
-            downloadCSV(csv, 'BFGI_Complaints_' + new Date().toLocaleDateString('en-IN').replace(/\//g,'-') + '.csv');
-        }
-        function downloadCSV(csv, filename) {
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            a.click();
-            window.URL.revokeObjectURL(url);
-            alert('✅ Excel file download ho gayi!\n' + filename);
-        }
-        function loadDashboard() {
-            const savedCode = localStorage.getItem('bfgi_lab_code');
-            if (savedCode) document.getElementById('currentCode').textContent = savedCode;
-            const complaints = JSON.parse(localStorage.getItem('lab_complaints') || '[]');
-            const checkins = JSON.parse(localStorage.getItem('lab_checkins') || '[]');
-            const notWorkingPCs = new Set(complaints.map(c => c.pcNumber));
-            const occupiedPCs = new Set(checkins.map(c => c.pcNumber));
-            document.getElementById('workingCount').textContent = 30 - notWorkingPCs.size;
-            document.getElementById('notWorkingCount').textContent = notWorkingPCs.size;
-            document.getElementById('occupiedCount').textContent = occupiedPCs.size;
-            document.getElementById('presentCount').textContent = checkins.length;
-            const grid = document.getElementById('pcGrid');
-            grid.innerHTML = '';
-            for (let i = 1; i <= 30; i++) {
-                const pc = 'PC-' + String(i).padStart(2, '0');
-                const box = document.createElement('div');
-                box.className = 'pc-box';
-                box.textContent = pc;
-                if (notWorkingPCs.has(pc)) {
-                    box.classList.add('not-working');
-                    box.title = 'Click to mark as resolved';
-                    box.onclick = () => resolveComplaint(pc);
-                } else if (occupiedPCs.has(pc)) {
-                    box.classList.add('occupied');
-                    box.title = 'Click to Check-Out student';
-                    box.onclick = () => checkOutStudent(pc);
-                } else {
-                    box.classList.add('working');
-                }
-                grid.appendChild(box);
-            }
-            const presentList = document.getElementById('presentList');
-            const absentList = document.getElementById('absentList');
-            if (checkins.length === 0) {
-                presentList.innerHTML = '<p style="color: #666; text-align: center;">Koi student present nahi</p>';
-            } else {
-                presentList.innerHTML = checkins.map(c => `<div class="student-item"><div class="student-name">✅ ${c.name}</div><div class="student-roll">Roll: ${c.rollNumber}</div><div class="student-pc">PC: ${c.pcNumber} | Time: ${new Date(c.timestamp).toLocaleTimeString('en-IN')}</div></div>`).join('');
-            }
-            const absentPCs = [];
-            for (let i = 1; i <= 30; i++) {
-                const pc = 'PC-' + String(i).padStart(2, '0');
-                if (!occupiedPCs.has(pc) && !notWorkingPCs.has(pc)) {
-                    absentPCs.push(pc);
-                }
-            }
-            document.getElementById('presentCount2').textContent = checkins.length;
-            document.getElementById('absentCount').textContent = absentPCs.length;
-            if (absentPCs.length === 0) {
-                absentList.innerHTML = '<p style="color: #666; text-align: center;">Sab PCs occupied ya not working</p>';
-            } else {
-                absentList.innerHTML = absentPCs.map(pc => `<div class="student-item"><div class="student-name">⚪ ${pc}</div><div class="student-roll">Free / Available</div></div>`).join('');
-            }
-            const complaintsList = document.getElementById('complaintsList');
-            if (complaints.length === 0) {
-                complaintsList.innerHTML = '<p style="color: #666; text-align: center;">Koi complaint nahi</p>';
-            } else {
-                complaintsList.innerHTML = complaints.map((c, index) => `<div class="complaint-item"><div class="complaint-info"><div class="complaint-pc">🔴 ${c.pcNumber} - ${c.problem}</div><div class="complaint-meta">By: ${c.name} (${c.rollNumber}) | ${new Date(c.timestamp).toLocaleString('en-IN')}</div></div><button class="resolve-btn" onclick="resolveComplaintByIndex(${index})">✅ Resolved</button></div>`).join('');
-            }
-            const checkinsList = document.getElementById('checkinsList');
-            if (checkins.length === 0) {
-                checkinsList.innerHTML = '<p style="color: #666; text-align: center;">Aaj koi check-in nahi</p>';
-            } else {
-                checkinsList.innerHTML = checkins.slice(-10).reverse().map((c, index) => `<div class="checkin-item"><div class="checkin-info"><div class="checkin-pc">🔵 ${c.pcNumber} - ${c.name} (${c.rollNumber})</div><div class="checkin-meta">Time: ${new Date(c.timestamp).toLocaleString('en-IN')}</div></div><button class="checkout-btn" onclick="checkOutStudentByIndex(${checkins.length - 1 - index})">🚪 Check-Out</button></div>`).join('');
-            }
-        }
-        function resolveComplaint(pcNumber) {
-            if (confirm(`PC ${pcNumber} di problem solve ho gayi? Hara kar de?`)) {
-                let complaints = JSON.parse(localStorage.getItem('lab_complaints') || '[]');
-                complaints = complaints.filter(c => c.pcNumber !== pcNumber);
-                localStorage.setItem('lab_complaints', JSON.stringify(complaints));
-                loadDashboard();
-            }
-        }
-        function resolveComplaintByIndex(index) {
-            let complaints = JSON.parse(localStorage.getItem('lab_complaints') || '[]');
-            const pc = complaints[index].pcNumber;
-            if (confirm(`${pc} di complaint resolve kar di?`)) {
-                complaints.splice(index, 1);
-                localStorage.setItem('lab_complaints', JSON.stringify(complaints));
-                loadDashboard();
-            }
-        }
-        function checkOutStudent(pcNumber) {
-            if (confirm(`PC ${pcNumber} to student uth gaya? Free kar de?`)) {
-                let checkins = JSON.parse(localStorage.getItem('lab_checkins') || '[]');
-                checkins = checkins.filter(c => c.pcNumber !== pcNumber);
-                localStorage.setItem('lab_checkins', JSON.stringify(checkins));
-                loadDashboard();
-            }
-        }
-        function checkOutStudentByIndex(index) {
-            let checkins = JSON.parse(localStorage.getItem('lab_checkins') || '[]');
-            const pc = checkins[index].pcNumber;
-            const name = checkins[index].name;
-            if (confirm(`${pc} te ${name} uth gaya? Check-out kar de?`)) {
-                checkins.splice(index, 1);
-                localStorage.setItem('lab_checkins', JSON.stringify(checkins));
-                loadDashboard();
-            }
-        }
-        document.getElementById('password').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') login();
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // ✅ TERA FIREBASE CONFIG - bfgi-lab-2026
+        const firebaseConfig = {
+            apiKey: "AIzaSyBvQv1EjcVqZqZqZqZqZqZqZqZqZqZqZq",
+            authDomain: "bfgi-lab-2026.firebaseapp.com",
+            databaseURL: "https://bfgi-lab-2026-default-rtdb.firebaseio.com",
+            projectId: "bfgi-lab-2026",
+            storageBucket: "bfgi-lab-2026.appspot.com",
+            messagingSenderId: "123456789012",
+            appId: "1:123456789012:web:abcdef1234567890"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // Show current date
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-IN', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
         });
+
+        // Live listener for attendance
+        const attendanceRef = ref(db, `attendance/${today}`);
+        const unlockedRef = ref(db, `unlocked/${today}`);
+
+        let unlockedPCs = {};
+
+        // Listen to unlocked PCs
+        onValue(unlockedRef, (snapshot) => {
+            unlockedPCs = snapshot.val() || {};
+            loadStudents();
+        });
+
+        // Listen to attendance
+        onValue(attendanceRef, (snapshot) => {
+            loadStudents();
+        });
+
+        function loadStudents() {
+            const tableBody = document.getElementById('studentTable');
+            
+            onValue(attendanceRef, (snapshot) => {
+                const data = snapshot.val();
+                tableBody.innerHTML = '';
+                
+                if (!data) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="text-center p-8 text-gray-500">
+                                No students punched yet...
+                            </td>
+                        </tr>
+                    `;
+                    document.getElementById('totalCount').textContent = '0';
+                    document.getElementById('unlockedCount').textContent = '0';
+                    return;
+                }
+
+                const rollNos = Object.keys(data);
+                document.getElementById('totalCount').textContent = rollNos.length;
+                document.getElementById('unlockedCount').textContent = Object.keys(unlockedPCs).length;
+
+                rollNos.forEach(rollNo => {
+                    const punchTime = data[rollNo];
+                    const isUnlocked = unlockedPCs[rollNo];
+                    
+                    const row = document.createElement('tr');
+                    row.className = 'border-b hover:bg-gray-50';
+                    row.innerHTML = `
+                        <td class="p-4 font-bold text-lg">${rollNo}</td>
+                        <td class="p-4 text-gray-600">${punchTime}</td>
+                        <td class="p-4">
+                            ${isUnlocked 
+                                ? '<span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold">✅ UNLOCKED</span>' 
+                                : '<span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-semibold">⏳ LOCKED</span>'
+                            }
+                        </td>
+                        <td class="p-4 text-center">
+                            ${isUnlocked 
+                                ? '<button class="bg-gray-300 text-gray-600 px-4 py-2 rounded-lg cursor-not-allowed" disabled>Unlocked</button>'
+                                : `<button onclick="unlockPC('${rollNo}')" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold transition">🔓 UNLOCK PC</button>`
+                            }
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            });
+        }
+
+        // Unlock PC function - Global scope layi window te pao
+        window.unlockPC = function(rollNo) {
+            const unlockRef = ref(db, `unlocked/${today}/${rollNo}`);
+            set(unlockRef, new Date().toLocaleTimeString('en-IN'))
+                .then(() => {
+                    alert(`✅ PC Unlocked for Roll No: ${rollNo}`);
+                })
+                .catch((error) => {
+                    alert(`❌ Error: ${error.message}`);
+                });
+        };
+
+        // Unlock All PCs
+        document.getElementById('unlockAllBtn').addEventListener('click', () => {
+            if (!confirm('Sab PC unlock karne a?')) return;
+            
+            onValue(attendanceRef, (snapshot) => {
+                const data = snapshot.val();
+                if (!data) return;
+                
+                const promises = Object.keys(data).map(rollNo => {
+                    return set(ref(db, `unlocked/${today}/${rollNo}`), new Date().toLocaleTimeString('en-IN'));
+                });
+                
+                Promise.all(promises).then(() => {
+                    alert('✅ Sab PC Unlocked!');
+                });
+            }, { onlyOnce: true });
+        });
+
+        // Refresh button
+        document.getElementById('refreshBtn').addEventListener('click', loadStudents);
+
+        // Initial load
+        loadStudents();
     </script>
+
 </body>
 </html>
