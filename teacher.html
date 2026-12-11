@@ -204,18 +204,42 @@ const today = new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'})
                 const data = snapshot.val();
                 tableBody.innerHTML = '';
                 
-                if (!data) {
-                    tableBody.innerHTML = `
-                        <tr>
-                            <td colspan="4" class="text-center p-8 text-gray-500">
-                                No students punched yet...
-                            </td>
-                        </tr>
-                    `;
-                    document.getElementById('totalCount').textContent = '0';
-                    document.getElementById('unlockedCount').textContent = '0';
-                    document.getElementById('attendancePercent').textContent = '0%';
-                    return;
+             if (!data) {
+  tableBody.innerHTML = `
+    <tr>
+      <td colspan="4" class="text-center p-8 text-gray-500">
+        No students punched yet...
+      </td>
+    </tr>
+  `;
+  document.getElementById('totalCount').textContent = '0';
+  document.getElementById('unlockedCount').textContent = '0';
+  document.getElementById('attendancePercent').textContent = '0%';
+  return;
+}
+
+// Data hai ta table bharo - STRING YA OBJECT DONO HANDLE
+let count = 0;
+Object.entries(data).forEach(([rollNo, value]) => {
+  count++;
+  const tr = document.createElement('tr');
+  
+  // String a ta sirf time a, Object a ta poora data a
+  const time = typeof value === 'string' ? value : value.time || 'N/A';
+  const name = typeof value === 'string' ? '-' : value.name || '-';
+  
+  tr.innerHTML = `
+    <td class="px-4 py-2">${rollNo}</td>
+    <td class="px-4 py-2">${name}</td>
+    <td class="px-4 py-2">${time}</td>
+    <td class="px-4 py-2"><span class="bg-green-100 text-green-800 px-2 py-1 rounded">Present</span></td>
+  `;
+  tableBody.appendChild(tr);
+});
+
+document.getElementById('totalCount').textContent = count;
+document.getElementById('unlockedCount').textContent = count;
+document.getElementById('attendancePercent').textContent = TOTAL_PCS_IN_LAB > 0 ? Math.round((count / TOTAL_PCS_IN_LAB) * 100) + '%' : '0%';
                 }
 
                 const rollNos = Object.keys(data);
