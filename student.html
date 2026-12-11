@@ -6,6 +6,11 @@
     <title>BFGI Smart Lab - Student App</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#667eea">
+    
+    <!-- FIREBASE SCRIPTS ZARURI NE -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: Arial, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
@@ -22,19 +27,9 @@
         .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4); }
         .btn-secondary { background: #28a745; }
         .success { background: #d4edda; border: 2px solid #28a745; color: #155724; padding: 15px; border-radius: 10px; margin-top: 20px; text-align: center; display: none; }
-        .lock-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; z-index: 9999; }
-        .lock-box { background: white; padding: 40px; border-radius: 20px; text-align: center; max-width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
-        .lock-icon { font-size: 60px; margin-bottom: 20px; }
-        .lock-title { font-size: 24px; color: #333; margin-bottom: 10px; font-weight: bold; }
-        .lock-subtitle { color: #666; margin-bottom: 25px; font-size: 14px; }
-        .lock-input { width: 100%; padding: 15px; font-size: 20px; text-align: center; border: 3px solid #667eea; border-radius: 10px; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 3px; font-weight: bold; }
-        .lock-btn { width: 100%; padding: 15px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; }
-        .lock-error { color: #dc3545; margin-top: 10px; display: none; font-weight: bold; }
     </style>
 </head>
 <body>
-  
-
    <div id="mainApp" class="container" style="display: block;">
         <div class="card">
             <h1>💻 BFGI SMART LAB</h1>
@@ -58,54 +53,37 @@
             </div>
 
             <div class="form-group">
-                <label>⚠️ Problem Ki Hai?</label>
+                <label>⚠️ Problem Ki Hai? (Optional)</label>
                 <textarea id="problem" placeholder="Problem detail ch likho..."></textarea>
             </div>
 
             <button class="btn btn-secondary" onclick="checkIn()">✅ Check-In Karo (Present Mark)</button>
             <button class="btn" onclick="submitComplaint()">📤 Complaint Submit Karo</button>
 
-            <div id="successMsg" class="success">✅ Ho Gaya! Teacher nu WhatsApp te msg chala gaya</div>
+            <div id="successMsg" class="success">✅ Ho Gaya!</div>
         </div>
     </div>
 
     <script>
+        // FIREBASE CONFIG - APNA CONFIG PAO
+        const firebaseConfig = {
+          apiKey: "AIzaSyBxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          authDomain: "bfgi-lab-2026.firebaseapp.com",
+          databaseURL: "https://bfgi-lab-2026-default-rtdb.firebaseio.com",
+          projectId: "bfgi-lab-2026",
+          storageBucket: "bfgi-lab-2026.appspot.com",
+          messagingSenderId: "123456789",
+          appId: "1:123456789:web:abcdef123456"
+        };
+        
+        // FIREBASE INITIALIZE KARO
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        
         const TEACHER_WHATSAPP = '9501016824';
         
-        function checkAccessCode() {
-            const enteredCode = document.getElementById('accessCode').value.trim().toUpperCase();
-            const savedCode = localStorage.getItem('bfgi_lab_code');
-            const savedDate = localStorage.getItem('bfgi_lab_code_date');
-            const today = new Date().toDateString();
-            
-            if (!savedCode || savedDate !== today) {
-                document.getElementById('lockError').textContent = '❌ Aaj da code set nahi hoya! Teacher nu kaho';
-                document.getElementById('lockError').style.display = 'block';
-                setTimeout(() => document.getElementById('lockError').style.display = 'none', 3000);
-                return;
-            }
-            
-            if (enteredCode === savedCode) {
-                document.getElementById('lockScreen').style.display = 'none';
-                document.getElementById('mainApp').style.display = 'block';
-                localStorage.setItem('bfgi_student_unlocked', today);
-            } else {
-                document.getElementById('lockError').textContent = '❌ Galat Code! Teacher ton sahi code pucho';
-                document.getElementById('lockError').style.display = 'block';
-                setTimeout(() => document.getElementById('lockError').style.display = 'none', 3000);
-                document.getElementById('accessCode').value = '';
-            }
-        }
-        
+        // PAGE LOAD TE PC LIST BHARO
         window.onload = function() {
-            const today = new Date().toDateString();
-            const unlocked = localStorage.getItem('bfgi_student_unlocked');
-            
-            if (unlocked === today) {
-                document.getElementById('lockScreen').style.display = 'none';
-                document.getElementById('mainApp').style.display = 'block';
-            }
-            
             const select = document.getElementById('pcNumber');
             for (let i = 1; i <= 30; i++) {
                 const option = document.createElement('option');
@@ -116,10 +94,7 @@
             }
         };
 
-        document.getElementById('accessCode').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') checkAccessCode();
-        });
-
+        // CHECK-IN FUNCTION - HUN FIREBASE CH SAVE HOUGA
         function checkIn() {
             const name = document.getElementById('studentName').value.trim();
             const roll = document.getElementById('rollNumber').value.trim();
@@ -130,56 +105,23 @@
                 return;
             }
             
-            let checkins = JSON.parse(localStorage.getItem('lab_checkins') || '[]');
-            checkins.push({
-                name: name,
-                rollNumber: roll,
-                pcNumber: pc,
-                timestamp: new Date().toISOString()
+            // Aaj di date - 2026-12-11 format
+            let today = new Date().toISOString().split('T')[0];
+            let now = new Date();
+            let timeString = now.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit', 
+                hour12: true 
             });
-            localStorage.setItem('lab_checkins', JSON.stringify(checkins));
             
-            document.getElementById('successMsg').textContent = '✅ Check-In Ho Gaya! Tu Present Mark Ho Gaya';
-            document.getElementById('successMsg').style.display = 'block';
-            setTimeout(() => document.getElementById('successMsg').style.display = 'none', 3000);
-        }
-
-        function submitComplaint() {
-            const name = document.getElementById('studentName').value.trim();
-            const roll = document.getElementById('rollNumber').value.trim();
-            const pc = document.getElementById('pcNumber').value;
-            const problem = document.getElementById('problem').value.trim();
-            
-            if (!name || !roll || !pc || !problem) {
-                alert('⚠️ Saare fields bharo!');
-                return;
-            }
-            
-            let complaints = JSON.parse(localStorage.getItem('lab_complaints') || '[]');
-            complaints.push({
+            // FIREBASE CH SAVE KARO
+            database.ref('attendance/' + today + '/' + roll).set({
                 name: name,
-                rollNumber: roll,
-                pcNumber: pc,
-                problem: problem,
-                timestamp: new Date().toISOString()
-            });
-            localStorage.setItem('lab_complaints', JSON.stringify(complaints));
-            
-            const msg = `🚨 *BFGI LAB COMPLAINT* 🚨\n\n*PC Number:* ${pc}\n*Student:* ${name}\n*Roll No:* ${roll}\n*Problem:* ${problem}\n\n⏰ Time: ${new Date().toLocaleString('en-IN')}\n\nBFGI Smart Lab System`;
-            
-            const url = `https://wa.me/${TEACHER_WHATSAPP}?text=${encodeURIComponent(msg)}`;
-            window.open(url, '_blank');
-            
-            document.getElementById('successMsg').textContent = '✅ Ho Gaya! Teacher nu WhatsApp te msg chala gaya';
-            document.getElementById('successMsg').style.display = 'block';
-            
-            document.getElementById('studentName').value = '';
-            document.getElementById('rollNumber').value = '';
-            document.getElementById('pcNumber').value = '';
-            document.getElementById('problem').value = '';
-            
-            setTimeout(() => document.getElementById('successMsg').style.display = 'none', 3000);
-        }
-    </script>
-</body>
-</html>
+                roll: roll,
+                pc: pc,
+                time: timeString,
+                timestamp: Date.now()
+            }).then(() => {
+                // SUCCESS
+                document.getElementById('successMsg').textContent = '✅ Check-In Ho Gaya! Tu Present Mark Ho Gaya';
