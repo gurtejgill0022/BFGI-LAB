@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BFGI Smart Lab - Teacher Dashboard</title>
+    <title>BFGI Smart Lab - Teacher Dashboard Pro</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <style>
         body {
             background: #f3f4f6;
@@ -14,13 +15,13 @@
 </head>
 <body class="p-6">
     
-    <div class="max-w-6xl mx-auto">
+    <div class="max-w-7xl mx-auto">
         <!-- Header -->
         <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
             <div class="flex justify-between items-center">
                 <div>
                     <h1 class="text-3xl font-bold text-gray-800">BFGI Smart Lab</h1>
-                    <p class="text-gray-600 mt-1">Teacher Dashboard - Live Attendance</p>
+                    <p class="text-gray-600 mt-1">Teacher Dashboard Pro - Complete Lab Management</p>
                 </div>
                 <div class="text-right">
                     <p class="text-sm text-gray-500">Date</p>
@@ -29,19 +30,61 @@
             </div>
         </div>
 
-        <!-- Stats -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-            <div class="bg-white rounded-xl shadow p-6">
-                <p class="text-gray-500 text-sm">Total Punched</p>
-                <p id="totalCount" class="text-4xl font-bold text-blue-600 mt-2">0</p>
+        <!-- ✅ COMPLETE STATS - TU JO MANGYA SAB A -->
+        <div class="grid grid-cols-2 md:grid-cols-6 gap-4 mb-6">
+            <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl shadow p-4 text-white">
+                <p class="text-sm opacity-90">Total PCs</p>
+                <p id="totalPCs" class="text-3xl font-bold mt-1">40</p>
             </div>
-            <div class="bg-white rounded-xl shadow p-6">
-                <p class="text-gray-500 text-sm">Unlocked PCs</p>
-                <p id="unlockedCount" class="text-4xl font-bold text-green-600 mt-2">0</p>
+            <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl shadow p-4 text-white">
+                <p class="text-sm opacity-90">Working PCs</p>
+                <p id="workingPCs" class="text-3xl font-bold mt-1">0</p>
             </div>
-            <div class="bg-white rounded-xl shadow p-6">
-                <button id="unlockAllBtn" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 rounded-lg transition">
-                    🔓 UNLOCK ALL PCs
+            <div class="bg-gradient-to-br from-red-500 to-red-600 rounded-xl shadow p-4 text-white">
+                <p class="text-sm opacity-90">Not Working</p>
+                <p id="notWorkingPCs" class="text-3xl font-bold mt-1">0</p>
+            </div>
+            <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow p-4 text-white">
+                <p class="text-sm opacity-90">Punched Today</p>
+                <p id="totalCount" class="text-3xl font-bold mt-1">0</p>
+            </div>
+            <div class="bg-gradient-to-br from-teal-500 to-teal-600 rounded-xl shadow p-4 text-white">
+                <p class="text-sm opacity-90">Unlocked PCs</p>
+                <p id="unlockedCount" class="text-3xl font-bold mt-1">0</p>
+            </div>
+            <div class="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl shadow p-4 text-white">
+                <p class="text-sm opacity-90">Attendance %</p>
+                <p id="attendancePercent" class="text-3xl font-bold mt-1">0%</p>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <button id="unlockAllBtn" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-lg transition">
+                🔓 UNLOCK ALL PCs
+            </button>
+            <button id="downloadExcelBtn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 rounded-lg transition">
+                📊 DOWNLOAD EXCEL
+            </button>
+            <button id="managePCsBtn" class="bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 rounded-lg transition">
+                ⚙️ MANAGE PCs
+            </button>
+            <button id="resetDayBtn" class="bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-lg transition">
+                🗑️ RESET DAY
+            </button>
+        </div>
+
+        <!-- PC Status Manager Modal -->
+        <div id="pcManagerModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-xl shadow-2xl p-6 max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold">Manage PC Status</h2>
+                    <button id="closeModalBtn" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+                </div>
+                <p class="text-sm text-gray-600 mb-4">Mark PCs as Working or Not Working. This updates Total Working/Not Working count.</p>
+                <div id="pcStatusGrid" class="grid grid-cols-5 gap-2"></div>
+                <button id="savePCStatusBtn" class="mt-4 w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 rounded-lg">
+                    💾 SAVE PC STATUS
                 </button>
             </div>
         </div>
@@ -80,9 +123,9 @@
     <!-- Firebase SDK -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+        import { getDatabase, ref, onValue, set, remove, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-        // ✅ TERA FIREBASE CONFIG - bfgi-lab-2026
+        // ✅ TERA FIREBASE CONFIG
         const firebaseConfig = {
             apiKey: "AIzaSyBvQv1EjcVqZqZqZqZqZqZqZqZqZqZqZq",
             authDomain: "bfgi-lab-2026.firebaseapp.com",
@@ -92,6 +135,9 @@
             messagingSenderId: "123456789012",
             appId: "1:123456789012:web:abcdef1234567890"
         };
+
+        // ⚠️⚠️⚠️ LAB CH KINE TOTAL PC NE? EH CHANGE KAR DEO ⚠️⚠️⚠️
+        const TOTAL_PCS_IN_LAB = 40; // 👈 TU APNI LAB DE PC GIN KE EH NUMBER CHANGE KAR DE
 
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
@@ -104,12 +150,21 @@
             month: 'long',
             day: 'numeric'
         });
+        document.getElementById('totalPCs').textContent = TOTAL_PCS_IN_LAB;
 
-        // Live listener for attendance
+        // Firebase refs
         const attendanceRef = ref(db, `attendance/${today}`);
         const unlockedRef = ref(db, `unlocked/${today}`);
+        const pcStatusRef = ref(db, `pc_status`); // Working/Not Working status
 
         let unlockedPCs = {};
+        let pcStatusData = {};
+
+        // Load PC Status
+        onValue(pcStatusRef, (snapshot) => {
+            pcStatusData = snapshot.val() || {};
+            updatePCStats();
+        });
 
         // Listen to unlocked PCs
         onValue(unlockedRef, (snapshot) => {
@@ -121,6 +176,23 @@
         onValue(attendanceRef, (snapshot) => {
             loadStudents();
         });
+
+        // Update PC Working/Not Working Stats
+        function updatePCStats() {
+            let working = 0;
+            let notWorking = 0;
+            
+            for (let i = 1; i <= TOTAL_PCS_IN_LAB; i++) {
+                if (pcStatusData[i] === 'not_working') {
+                    notWorking++;
+                } else {
+                    working++; // Default working
+                }
+            }
+            
+            document.getElementById('workingPCs').textContent = working;
+            document.getElementById('notWorkingPCs').textContent = notWorking;
+        }
 
         function loadStudents() {
             const tableBody = document.getElementById('studentTable');
@@ -139,76 +211,22 @@
                     `;
                     document.getElementById('totalCount').textContent = '0';
                     document.getElementById('unlockedCount').textContent = '0';
+                    document.getElementById('attendancePercent').textContent = '0%';
                     return;
                 }
 
                 const rollNos = Object.keys(data);
-                document.getElementById('totalCount').textContent = rollNos.length;
-                document.getElementById('unlockedCount').textContent = Object.keys(unlockedPCs).length;
+                const punchedCount = rollNos.length;
+                const unlockedCount = Object.keys(unlockedPCs).length;
+                const percent = Math.round((punchedCount / TOTAL_PCS_IN_LAB) * 100);
+
+                // Update stats
+                document.getElementById('totalCount').textContent = punchedCount;
+                document.getElementById('unlockedCount').textContent = unlockedCount;
+                document.getElementById('attendancePercent').textContent = percent + '%';
 
                 rollNos.forEach(rollNo => {
                     const punchTime = data[rollNo];
                     const isUnlocked = unlockedPCs[rollNo];
                     
-                    const row = document.createElement('tr');
-                    row.className = 'border-b hover:bg-gray-50';
-                    row.innerHTML = `
-                        <td class="p-4 font-bold text-lg">${rollNo}</td>
-                        <td class="p-4 text-gray-600">${punchTime}</td>
-                        <td class="p-4">
-                            ${isUnlocked 
-                                ? '<span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold">✅ UNLOCKED</span>' 
-                                : '<span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-semibold">⏳ LOCKED</span>'
-                            }
-                        </td>
-                        <td class="p-4 text-center">
-                            ${isUnlocked 
-                                ? '<button class="bg-gray-300 text-gray-600 px-4 py-2 rounded-lg cursor-not-allowed" disabled>Unlocked</button>'
-                                : `<button onclick="unlockPC('${rollNo}')" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold transition">🔓 UNLOCK PC</button>`
-                            }
-                        </td>
-                    `;
-                    tableBody.appendChild(row);
-                });
-            });
-        }
-
-        // Unlock PC function - Global scope layi window te pao
-        window.unlockPC = function(rollNo) {
-            const unlockRef = ref(db, `unlocked/${today}/${rollNo}`);
-            set(unlockRef, new Date().toLocaleTimeString('en-IN'))
-                .then(() => {
-                    alert(`✅ PC Unlocked for Roll No: ${rollNo}`);
-                })
-                .catch((error) => {
-                    alert(`❌ Error: ${error.message}`);
-                });
-        };
-
-        // Unlock All PCs
-        document.getElementById('unlockAllBtn').addEventListener('click', () => {
-            if (!confirm('Sab PC unlock karne a?')) return;
-            
-            onValue(attendanceRef, (snapshot) => {
-                const data = snapshot.val();
-                if (!data) return;
-                
-                const promises = Object.keys(data).map(rollNo => {
-                    return set(ref(db, `unlocked/${today}/${rollNo}`), new Date().toLocaleTimeString('en-IN'));
-                });
-                
-                Promise.all(promises).then(() => {
-                    alert('✅ Sab PC Unlocked!');
-                });
-            }, { onlyOnce: true });
-        });
-
-        // Refresh button
-        document.getElementById('refreshBtn').addEventListener('click', loadStudents);
-
-        // Initial load
-        loadStudents();
-    </script>
-
-</body>
-</html>
+                    const row
