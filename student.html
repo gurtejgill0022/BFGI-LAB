@@ -7,7 +7,7 @@
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#667eea">
     
-    <!-- FIREBASE SCRIPTS ZARURI NE -->
+    <!-- FIREBASE SDK -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     
@@ -65,18 +65,19 @@
     </div>
 
     <script>
-        // FIREBASE CONFIG - APNA CONFIG PAO
+        // TERA FIREBASE CONFIG - PEHLA HI SET A
         const firebaseConfig = {
-          apiKey: "AIzaSyBxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          apiKey: "AIzaSyC_p6KI6q-DOWRmmN1K6ipu6cIwks5Jbjo",
           authDomain: "bfgi-lab-2026.firebaseapp.com",
           databaseURL: "https://bfgi-lab-2026-default-rtdb.firebaseio.com",
           projectId: "bfgi-lab-2026",
-          storageBucket: "bfgi-lab-2026.appspot.com",
-          messagingSenderId: "123456789",
-          appId: "1:123456789:web:abcdef123456"
+          storageBucket: "bfgi-lab-2026.firebasestorage.app",
+          messagingSenderId: "1083633751976",
+          appId: "1:1083633751976:web:d7e200cfcba76dcb86af9d",
+          measurementId: "G-MF35DDRHQB"
         };
         
-        // FIREBASE INITIALIZE KARO
+        // FIREBASE START KARO
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
         
@@ -94,7 +95,7 @@
             }
         };
 
-        // CHECK-IN FUNCTION - HUN FIREBASE CH SAVE HOUGA
+        // CHECK-IN FUNCTION - FIREBASE CH SAVE HOUGA
         function checkIn() {
             const name = document.getElementById('studentName').value.trim();
             const roll = document.getElementById('rollNumber').value.trim();
@@ -105,8 +106,7 @@
                 return;
             }
             
-            // Aaj di date - 2026-12-11 format
-            let today = new Date().toISOString().split('T')[0];
+            let today = new Date().toISOString().split('T')[0]; // 2026-12-11
             let now = new Date();
             let timeString = now.toLocaleTimeString('en-US', { 
                 hour: '2-digit', 
@@ -123,5 +123,47 @@
                 time: timeString,
                 timestamp: Date.now()
             }).then(() => {
-                // SUCCESS
                 document.getElementById('successMsg').textContent = '✅ Check-In Ho Gaya! Tu Present Mark Ho Gaya';
+                document.getElementById('successMsg').style.display = 'block';
+                
+                document.getElementById('studentName').value = '';
+                document.getElementById('rollNumber').value = '';
+                document.getElementById('pcNumber').value = '';
+                
+                setTimeout(() => document.getElementById('successMsg').style.display = 'none', 3000);
+                
+            }).catch((error) => {
+                alert("❌ Error: " + error.message);
+                console.log(error);
+            });
+        }
+
+        function submitComplaint() {
+            const name = document.getElementById('studentName').value.trim();
+            const roll = document.getElementById('rollNumber').value.trim();
+            const pc = document.getElementById('pcNumber').value;
+            const problem = document.getElementById('problem').value.trim();
+            
+            if (!name || !roll || !pc || !problem) {
+                alert('⚠️ Saare fields bharo!');
+                return;
+            }
+            
+            const msg = `🚨 *BFGI LAB COMPLAINT* 🚨\n\n*PC Number:* ${pc}\n*Student:* ${name}\n*Roll No:* ${roll}\n*Problem:* ${problem}\n\n⏰ Time: ${new Date().toLocaleString('en-IN')}\n\nBFGI Smart Lab System`;
+            
+            const url = `https://wa.me/${TEACHER_WHATSAPP}?text=${encodeURIComponent(msg)}`;
+            window.open(url, '_blank');
+            
+            document.getElementById('successMsg').textContent = '✅ Ho Gaya! Teacher nu WhatsApp te msg chala gaya';
+            document.getElementById('successMsg').style.display = 'block';
+            
+            document.getElementById('studentName').value = '';
+            document.getElementById('rollNumber').value = '';
+            document.getElementById('pcNumber').value = '';
+            document.getElementById('problem').value = '';
+            
+            setTimeout(() => document.getElementById('successMsg').style.display = 'none', 3000);
+        }
+    </script>
+</body>
+</html>
