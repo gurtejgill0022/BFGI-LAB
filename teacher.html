@@ -145,7 +145,8 @@ const firebaseConfig = {
         const db = getDatabase(app);
 
         // Show current date
-        const today = new Date().toISOString().split('T')[0];
+       // India Time Zone Fix - IST Date
+const today = new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'});
         document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-IN', {
             weekday: 'long',
             year: 'numeric',
