@@ -1,197 +1,165 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BFGI Smart Lab - Kiosk</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { 
-            font-family: 'Segoe UI', Arial, sans-serif; 
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            display: flex; justify-content: center; align-items: center; 
-            height: 100vh; overflow: hidden;
-            user-select: none;
-        }
-        .box { 
-            background: white; padding: 60px 50px; border-radius: 25px; 
-            box-shadow: 0 30px 90px rgba(0,0,0,0.6);
-            text-align: center; width: 480px; max-width: 90%;
-        }
-        .logo { font-size: 60px; margin-bottom: 15px; }
-        h1 { color: #2c3e50; margin-bottom: 10px; font-size: 38px; font-weight: 700; }
-        .subtitle { color: #7f8c8d; margin-bottom: 45px; font-size: 18px; }
-        input { 
-            width: 100%; padding: 25px; font-size: 28px; 
-            border: 4px solid #667eea; border-radius: 15px; 
-            margin-bottom: 30px; text-align: center; font-weight: bold;
-            transition: all 0.3s;
-        }
-        input:focus { 
-            outline: none; 
-            border-color: #764ba2; 
-            box-shadow: 0 0 20px rgba(102, 126, 234, 0.4);
-        }
-        button { 
-            width: 100%; padding: 25px; font-size: 24px; 
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white; border: none; 
-            border-radius: 15px; cursor: pointer; font-weight: bold;
-            transition: transform 0.2s;
-        }
-        button:hover:not(:disabled) { transform: scale(1.02); }
-        button:active:not(:disabled) { transform: scale(0.98); }
-        button:disabled { 
-            background: #bdc3c7; 
-            cursor: not-allowed; 
-            transform: none;
-        }
-        #status { 
-            margin-top: 30px; padding: 25px; border-radius: 15px; 
-            display: none; font-size: 20px; font-weight: 600;
-        }
-        .success { 
-            background: #d4edda; color: #155724; 
-            border: 3px solid #c3e6cb; 
-        }
-        .waiting { 
-            background: #fff3cd; color: #856404; 
-            border: 3px solid #ffeaa7; 
-        }
-        .error { 
-            background: #f8d7da; color: #721c24; 
-            border: 3px solid #f5c6cb; 
-        }
-        .footer {
-            margin-top: 30px;
-            color: #95a5a6;
-            font-size: 14px;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BFGI Smart Lab - Kiosk</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex; justify-content: center; align-items: center;
+      height: 100vh; overflow: hidden;
+      user-select: none;
+    }
+    .box {
+      background: white; padding: 60px 50px; border-radius: 25px;
+      box-shadow: 0 30px 90px rgba(0,0,0,0.3);
+      text-align: center; width: 480px; max-width: 90%;
+    }
+    .logo {
+      font-size: 80px; margin-bottom: 20px;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    h1 {
+      color: #333; font-size: 28px; margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .subtitle {
+      color: #666; font-size: 16px; margin-bottom: 40px;
+    }
+    input {
+      width: 100%; padding: 20px; font-size: 24px;
+      border: 3px solid #ddd; border-radius: 12px;
+      text-align: center; margin-bottom: 25px;
+      font-weight: 600; letter-spacing: 2px;
+      transition: all 0.3s;
+    }
+    input:focus {
+      outline: none; border-color: #667eea;
+      box-shadow: 0 0 0 4px rgba(102,126,234,0.1);
+    }
+    button {
+      width: 100%; padding: 22px; font-size: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white; border: none; border-radius: 12px;
+      font-weight: 700; cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      text-transform: uppercase; letter-spacing: 1px;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(102,126,234,0.4);
+    }
+    button:active { transform: translateY(0); }
+    button:disabled {
+      opacity: 0.6; cursor: not-allowed;
+      transform: none;
+    }
+    #status {
+      margin-top: 30px; font-size: 18px; font-weight: 600;
+      min-height: 50px; display: flex; align-items: center;
+      justify-content: center; padding: 15px; border-radius: 10px;
+      transition: all 0.3s;
+    }
+    .success {
+      background: #d4edda; color: #155724;
+      border: 2px solid #c3e6cb;
+    }
+    .error {
+      background: #f8d7da; color: #721c24;
+      border: 2px solid #f5c6cb;
+    }
+    .info {
+      background: #d1ecf1; color: #0c5460;
+      border: 2px solid #bee5eb;
+    }
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #667eea;
+      border-radius: 50%; width: 30px; height: 30px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 15px;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
 </head>
 <body>
-    <div class="box">
-        <div class="logo">🔐</div>
-        <h1>BFGI Smart Lab</h1>
-        <p class="subtitle">Student Attendance System - Kiosk Mode</p>
-        <input 
-            type="text" 
-            id="rollNo" 
-            placeholder="ENTER ROLL NUMBER" 
-            autocomplete="off"
-            autofocus 
-            maxlength="20"
-        >
-        <button onclick="punchAttendance()" id="punchBtn">
-            PUNCH ATTENDANCE
-        </button>
-        <div id="status"></div>
-        <div class="footer">Baba Farid Group of Institutions</div>
-    </div>
+  <div class="box">
+    <div class="logo">🎓</div>
+    <h1>BFGI Smart Lab</h1>
+    <p class="subtitle">Student Attendance Kiosk</p>
+    
+    <input 
+      type="text" 
+      id="rollInput" 
+      placeholder="Enter Roll Number" 
+      maxlength="10"
+      autocomplete="off"
+    >
+    
+    <button id="punchBtn" onclick="punchAttendance()">
+      PUNCH ATTENDANCE
+    </button>
+    
+    <div id="status"></div>
+  </div>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script>
-        // ⚠️ ⚠️ ⚠️ APNA FIREBASE CONFIG YETHE PAA ⚠️ ⚠️ ⚠️
-        // Yeh tainu student.html wali file ch mil jana
-       const firebaseConfig = {
-    apiKey: "AIzaSyD...",           
-    authDomain: "bfgi-lab.firebaseapp.com", 
-    databaseURL: "https://bfgi-lab-default-rtdb.firebaseio.com",
-    projectId: "bfgi-lab"           
-};
-        // ⚠️ ⚠️ ⚠️ ⚠️ ⚠️ ⚠️ ⚠️ ⚠️ ⚠️ ⚠️ ⚠️ ⚠️ ⚠️ ⚠️ ⚠️
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+    import { getDatabase, ref, set, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
 
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
+    // ✅ UPDATED FIREBASE CONFIG - bfgi-lab-2026
+    const firebaseConfig = {
+      apiKey: "AIzaSyC_p6KI6q-DOWRmmN1K6ipu6cIwks5Jbjo",
+      authDomain: "bfgi-lab-2026.firebaseapp.com",
+      databaseURL: "https://bfgi-lab-2026-default-rtdb.firebaseio.com",
+      projectId: "bfgi-lab-2026",
+      storageBucket: "bfgi-lab-2026.firebasestorage.app",
+      messagingSenderId: "1083633751976",
+      appId: "1:1083633751976:web:d7e200cfcba76dcb86af9d",
+      measurementId: "G-MF35DDRHQB"
+    };
 
-        // Disable right-click and F12 for kiosk security
-        document.addEventListener('contextmenu', e => e.preventDefault());
-        document.addEventListener('keydown', e => {
-            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I')) {
-                e.preventDefault();
-            }
-        });
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
 
-        function punchAttendance() {
-            const rollNo = document.getElementById('rollNo').value.trim().toUpperCase();
-            const statusDiv = document.getElementById('status');
-            const btn = document.getElementById('punchBtn');
-            const input = document.getElementById('rollNo');
-            
-            if (!rollNo) {
-                alert('⚠️ Roll Number daalo!');
-                input.focus();
-                return;
-            }
+    const rollInput = document.getElementById('rollInput');
+    const punchBtn = document.getElementById('punchBtn');
+    const statusDiv = document.getElementById('status');
 
-            if (rollNo.length < 3) {
-                alert('⚠️ Valid Roll Number daalo!');
-                input.focus();
-                return;
-            }
+    // Auto-focus on load
+    window.onload = () => {
+      rollInput.focus();
+    };
 
-            statusDiv.style.display = 'block';
-            statusDiv.className = 'waiting';
-            statusDiv.innerHTML = '⏳ Attendance punch ho rahi hai...';
-            btn.disabled = true;
-            input.disabled = true;
+    // Enter key support
+    rollInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        punchAttendance();
+      }
+    });
 
-            const timestamp = Date.now();
-            const pcName = 'Lab-PC-' + Math.floor(Math.random() * 100);
-            
-            db.ref('attendance/' + timestamp).set({
-                rollNo: rollNo,
-                punched: true,
-                time: new Date().toLocaleString('en-IN', {
-                    timeZone: 'Asia/Kolkata',
-                    dateStyle: 'medium',
-                    timeStyle: 'medium'
-                }),
-                pc: pcName,
-                date: new Date().toISOString().split('T')[0]
-            }).then(() => {
-                statusDiv.className = 'success';
-                statusDiv.innerHTML = '✅ ATTENDANCE PUNCHED!<br><br>Roll No: <strong>' + rollNo + '</strong><br><br>⏳ Teacher de UNLOCK da wait karo...';
-                
-                // Teacher unlock sun
-                db.ref('labStatus/unlock').on('value', (snapshot) => {
-                    if (snapshot.val() === true) {
-                        statusDiv.innerHTML = '🔓 LAB UNLOCKED!<br><br>Desktop starting in 3 seconds...';
-                        let count = 3;
-                        const countdown = setInterval(() => {
-                            count--;
-                            if (count > 0) {
-                                statusDiv.innerHTML = '🔓 LAB UNLOCKED!<br><br>Desktop starting in ' + count + ' seconds...';
-                            } else {
-                                clearInterval(countdown);
-                                // Reset unlock flag
-                                db.ref('labStatus/unlock').set(false);
-                                window.close();
-                            }
-                        }, 1000);
-                    }
-                });
-            }).catch((error) => {
-                statusDiv.className = 'error';
-                statusDiv.innerHTML = '❌ ERROR: ' + error.message + '<br><br>Please try again or contact teacher.';
-                btn.disabled = false;
-                input.disabled = false;
-                input.focus();
-            });
-        }
+    // Auto uppercase
+    rollInput.addEventListener('input', (e) => {
+      e.target.value = e.target.value.toUpperCase();
+    });
 
-        // Enter key naal submit
-        document.getElementById('rollNo').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter' && !document.getElementById('punchBtn').disabled) {
-                punchAttendance();
-            }
-        });
+    window.punchAttendance = async function() {
+      const rollNo = rollInput.value.trim();
+      
+      if (!rollNo) {
+        showStatus('⚠️ Please enter Roll Number', 'error');
+        rollInput.focus();
+        return;
+      }
 
-        // Auto focus on load
-        window.onload = function() {
-            document.getElementById('rollNo').focus();
-        };
-    </script>
-</body>
-</html>
+      if (rollNo.length <
