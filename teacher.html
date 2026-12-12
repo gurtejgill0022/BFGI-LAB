@@ -93,6 +93,20 @@
             </button>
         </div>
 
+        <!-- ===== COMPLAINTS SECTION - NAVA ADD KITA ===== -->
+        <div id="complaintsSection" class="bg-white rounded-xl shadow-lg p-6 mb-6 border-2 border-red-200">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold text-red-600 flex items-center gap-2">
+                    🚨 Active Complaints
+                </h2>
+                <span id="complaintCount" class="bg-red-500 text-white px-4 py-1 rounded-full text-sm font-bold">0</span>
+            </div>
+            <div id="complaintsList" class="space-y-3">
+                <p class="text-gray-500 text-center py-8">Loading complaints...</p>
+            </div>
+        </div>
+        <!-- ===== COMPLAINTS SECTION END ===== -->
+
         <!-- PC Status Manager - Hidden by default -->
         <div id="pcManager" class="bg-white rounded-xl shadow-lg p-6 mb-6 hidden">
             <div class="flex justify-between items-center mb-4">
@@ -137,7 +151,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getDatabase, ref, onValue, set, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+    import { getDatabase, ref, onValue, set, get, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
     // Firebase Config
     const firebaseConfig = {
@@ -169,7 +183,6 @@
     // ========== PC STATUS MANAGEMENT ==========
     let pcStatus = {};
     
-    // Load PC Status from Firebase
     const pcStatusRef = ref(db, 'pcStatus');
     onValue(pcStatusRef, (snapshot) => {
       const data = snapshot.val() || {};
@@ -180,7 +193,6 @@
       }
     });
 
-    // Initialize PC Status if empty
     get(pcStatusRef).then((snapshot) => {
       if (!snapshot.exists()) {
         const initStatus = {};
@@ -245,6 +257,49 @@
       const data = snapshot.val();
       attendanceData = data || {};
       
+      // ===== COMPLAINTS LOGIC START =====
+      const complaintsList = document.getElementById('complaintsList');
+      const complaintCount = document.getElementById('complaintCount');
+      let complaintsHTML = '';
+      let complaintNum = 0;
+
+      if (data) {
+        Object.entries(data).forEach(([rollNo, value]) => {
+          if (typeof value === 'object' && value.complaint && value.complaintStatus === 'pending') {
+            complaintNum++;
+            complaintsHTML += `
+              <div class="border-l-4 border-red-500 bg-red-50 p-4 rounded-lg shadow-md">
+                <div class="flex justify-between items-start gap-4">
+                  <div class="flex-1">
+                    <div class="flex items-center gap-2 mb-2 flex-wrap">
+                      <span class="font-bold text-lg text-gray-800">${value.name || 'No Name'}</span>
+                      <span class="bg-gray-200 px-2 py-1 rounded text-xs font-bold">Roll: ${rollNo}</span>
+                      <span class="bg-blue-200 px-2 py-1 rounded text-xs font-bold">${value.pc || 'No PC'}</span>
+                      <span class="bg-yellow-100 px-2 py-1 rounded text-xs">${value.complaintTime || value.time}</span>
+                    </div>
+                    <p class="text-red-700 font-medium bg-white p-3 rounded border border-red-200">
+                      ⚠️ ${value.complaint}
+                    </p>
+                  </div>
+                  <button onclick="window.resolveComplaint('${rollNo}')" 
+                    class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 font-bold text-sm whitespace-nowrap shadow">
+                    ✓ RESOLVE
+                  </button>
+                </div>
+              </div>
+            `;
+          }
+        });
+      }
+
+      complaintCount.textContent = complaintNum;
+      if (complaintNum === 0) {
+        complaintsList.innerHTML = '<div class="text-green-600 text-center py-8 font-bold text-lg">✅ All Clear! No pending complaints</div>';
+      } else {
+        complaintsList.innerHTML = complaintsHTML;
+      }
+      // ===== COMPLAINTS LOGIC END =====
+      
       if (!data) {
         tableBody.innerHTML = `<tr><td colspan="4" class="text-center p-8 text-gray-500">No students punched yet...</td></tr>`;
         document.getElementById('totalCount').textContent = '0';
@@ -278,6 +333,19 @@
       const percent = TOTAL_PCS_IN_LAB > 0 ? Math.round((count / TOTAL_PCS_IN_LAB) * 100) : 0;
       document.getElementById('attendancePercent').textContent = percent + '%';
     });
+
+    // ===== RESOLVE COMPLAINT FUNCTION =====
+    window.resolveComplaint = function(rollNo) {
+      const today = new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'});
+      if (confirm(`Resolve complaint for Roll No: ${rollNo}?`)) {
+        update(ref(db, `attendance/${today}/${rollNo}`), {
+          complaintStatus: 'resolved',
+          resolvedTime: new Date().toLocaleTimeString('en-IN', {timeZone: 'Asia/Kolkata'})
+        }).then(() => {
+          alert('✅ Complaint Resolved Successfully!');
+        });
+      }
+    }
 
     // ========== DOWNLOAD ATTENDANCE SHEET ==========
     window.downloadAttendance = function() {
