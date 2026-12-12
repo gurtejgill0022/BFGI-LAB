@@ -225,25 +225,57 @@
       }
     }
 
-    window.renderPCGrid = function() {
-      const grid = document.getElementById('pcGrid');
-      grid.innerHTML = '';
-      for (let i = 1; i <= TOTAL_PCS_IN_LAB; i++) {
-        const pcId = `PC-${i}`;
-        const isWorking = pcStatus[pcId]?.working !== false;
-        const btn = document.createElement('button');
-        btn.className = `p-3 rounded-lg font-bold text-sm transition ${
-          isWorking ? 'bg-green-100 text-green-800 hover:bg-green-200' : 'bg-red-100 text-red-800 hover:bg-red-200'
-        }`;
-        btn.innerHTML = `${pcId}<br>${isWorking ? '✅' : '❌'}`;
-        btn.onclick = () => {
-          pcStatus[pcId] = { working: !isWorking, lastUpdated: Date.now() };
-          renderPCGrid();
-        };
-        grid.appendChild(btn);
-      }
+window.renderPCGrid = function() {
+  const grid = document.getElementById('pcGrid');
+  grid.innerHTML = '';
+  
+  // Sare occupied PCs di list banao
+  let occupiedPCs = {};
+  Object.entries(attendanceData).forEach(([rollNo, value]) => {
+    if (typeof value === 'object' && value.pc) {
+      occupiedPCs[value.pc] = {
+        rollNo: rollNo,
+        name: value.name || '-',
+        time: value.time
+      };
     }
-
+  });
+  
+  for (let i = 1; i <= TOTAL_PCS_IN_LAB; i++) {
+    const pcId = `PC-${i}`;
+    const isWorking = pcStatus[pcId]?.working !== false;
+    const isOccupied = occupiedPCs[pcId];
+    
+    const btn = document.createElement('button');
+    
+    // COLOR LOGIC: 
+    // 1. Not Working = Red ❌
+    // 2. Occupied = Blue 🔵 + Roll No
+    // 3. Working & Free = Green ✅
+    if (!isWorking) {
+      btn.className = 'p-3 rounded-lg font-bold text-sm transition bg-red-100 text-red-800 hover:bg-red-200 border-2 border-red-300';
+      btn.innerHTML = `${pcId}<br>❌<br><span class="text-xs">Not Working</span>`;
+    } else if (isOccupied) {
+      btn.className = 'p-3 rounded-lg font-bold text-sm transition bg-blue-500 text-white hover:bg-blue-600 border-2 border-blue-700 shadow-lg';
+      btn.innerHTML = `${pcId}<br>🔵<br><span class="text-xs">${isOccupied.rollNo}</span>`;
+      btn.title = `Occupied by: ${isOccupied.name}\nTime: ${isOccupied.time}`;
+    } else {
+      btn.className = 'p-3 rounded-lg font-bold text-sm transition bg-green-100 text-green-800 hover:bg-green-200 border-2 border-green-300';
+      btn.innerHTML = `${pcId}<br>✅<br><span class="text-xs">Free</span>`;
+    }
+    
+    btn.onclick = () => {
+      if (isOccupied) {
+        alert(`PC OCCUPIED!\n\nRoll No: ${isOccupied.rollNo}\nName: ${isOccupied.name}\nTime: ${isOccupied.time}\n\nStudent nu checkout karwa ke PC free karo`);
+      } else {
+        pcStatus[pcId] = { working: !isWorking, lastUpdated: Date.now() };
+        set(pcStatusRef, pcStatus);
+        renderPCGrid();
+      }
+    };
+    grid.appendChild(btn);
+  }
+}
     window.savePCStatus = function() {
       set(pcStatusRef, pcStatus).then(() => {
         alert('✅ PC Status Saved Successfully!');
