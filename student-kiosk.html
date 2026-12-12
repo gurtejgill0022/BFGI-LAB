@@ -99,15 +99,16 @@
     </div>
 
     <script>
-        // FIREBASE CONFIG - APNA CONFIG PASTE KAR
+        // TERA ASLI FIREBASE CONFIG - PHOTO TON COPY KITA
         const firebaseConfig = {
-            apiKey: "AIzaSyB6s5t8dX3x4cQ9Y2vZ8K6M1nP0qR5sT7u",
+            apiKey: "AIzaSyC_p6K16q-DQWRmmNlK6ipu6cIwks5JBjo",
             authDomain: "bfgi-lab-2026.firebaseapp.com",
             databaseURL: "https://bfgi-lab-2026-default-rtdb.firebaseio.com",
             projectId: "bfgi-lab-2026",
-            storageBucket: "bfgi-lab-2026.appspot.com",
-            messagingSenderId: "123456789012",
-            appId: "1:123456789012:web:abcdef123456"
+            storageBucket: "bfgi-lab-2026.firebasestorage.app",
+            messagingSenderId: "1083633751976",
+            appId: "1:1083633751976:web:d7e200fcba76dcb86af9d",
+            measurementId: "G-MF35DDRHQB"
         };
 
         firebase.initializeApp(firebaseConfig);
@@ -154,7 +155,7 @@
 
             database.ref(`attendance/${today}/${roll}`).set(attendanceData)
                 .then(() => {
-                    successMsg.textContent = '✅ Attendance Punched Successfully!';
+                    successMsg.textContent = complaint ? '✅ Attendance + Complaint Submitted!' : '✅ Attendance Punched Successfully!';
                     successMsg.classList.remove('hidden');
                     document.getElementById('attendanceForm').reset();
                     
