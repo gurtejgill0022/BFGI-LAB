@@ -91,6 +91,9 @@
             <button onclick="togglePCManager()" class="bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 font-semibold transition flex items-center gap-2">
                 ⚙️ Manage PC Status
             </button>
+            <button onclick="endClassSession()" class="bg-red-600 text-white px-6 py-3 rounded-lg hover:bg-red-700 font-semibold transition flex items-center gap-2">
+        🔄 End Class / Reset Lab
+    </button>
         </div>
 
         <!-- ===== COMPLAINTS SECTION - NAVA ADD KITA ===== -->
@@ -387,7 +390,51 @@
       a.click();
       window.URL.revokeObjectURL(url);
     }
-
+// ===== END CLASS - RESET LAB FOR NEXT BATCH =====
+window.endClassSession = function() {
+    const confirmEnd = confirm(
+        "⚠️ CLASS KHATAM KARNA?\n\n" +
+        "Eh karan naal:\n" +
+        "1. Aaj di sari attendance archive ho jani\n" +
+        "2. 'Unlocked Now' count 0 ho jana\n" +
+        "3. Agle batch lai lab ready ho jani\n\n" +
+        "Confirm karo?"
+    );
+    
+    if (!confirmEnd) return;
+    
+    const today = new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'});
+    const currentTime = new Date().toLocaleTimeString('en-IN', {timeZone: 'Asia/Kolkata'});
+    
+    // STEP 1: Aaj di attendance nu archive karo
+    get(ref(db, `attendance/${today}`)).then((snapshot) => {
+        const currentData = snapshot.val();
+        
+        if (currentData) {
+            const archiveTime = currentTime.replace(/:/g, '-').replace(/\s/g, '-');
+            set(ref(db, `archive/${today}_${archiveTime}`), {
+                data: currentData,
+                endTime: currentTime,
+                totalStudents: Object.keys(currentData).length
+            });
+        }
+        
+        // STEP 2: Attendance clear karo - Next batch lai
+        set(ref(db, `attendance/${today}`), null).then(() => {
+            alert(
+                "✅ CLASS END HO GAYI!\n\n" +
+                `Students: ${currentData ? Object.keys(currentData).length : 0}\n` +
+                `Time: ${currentTime}\n\n` +
+                "Lab hun next batch lai ready a!\n" +
+                "Unlocked Now: 0"
+            );
+        });
+    }).catch((error) => {
+        alert("❌ Error: " + error.message);
+        console.log(error);
+    });
+}
+// ===== END CLASS FUNCTION KHATAM =====
   </script>
 
   <script>
