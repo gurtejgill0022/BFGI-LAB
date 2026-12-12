@@ -5,157 +5,173 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BFGI Smart Lab - Student Kiosk</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            font-family: 'Inter', sans-serif;
-        }
-        .kiosk-card {
-            backdrop-filter: blur(10px);
-            background: rgba(255, 255, 255, 0.95);
-        }
-    </style>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4">
-    
-    <div class="kiosk-card w-full max-w-md p-8 rounded-3xl shadow-2xl">
-        
-        <!-- Header -->
-        <div class="text-center mb-8">
-            <div class="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl mx-auto mb-4 flex items-center justify-center">
-                <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path>
+<body class="bg-gradient-to-br from-blue-500 to-purple-600 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
+        <div class="text-center mb-6">
+            <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
             </div>
             <h1 class="text-3xl font-bold text-gray-800">BFGI Smart Lab</h1>
             <p class="text-gray-600 mt-2">Student Attendance Kiosk</p>
         </div>
 
-        <!-- Input Section -->
-        <div class="space-y-6">
+        <form id="attendanceForm" class="space-y-4">
             <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Enter Roll Number</label>
-                <input 
-                    type="text" 
-                    id="rollInput" 
-                    class="w-full px-4 py-4 text-2xl text-center border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none transition"
-                    placeholder="e.g. 22150"
-                    autocomplete="off"
-                >
+                <label class="block text-sm font-bold mb-2 text-gray-700">Full Name *</label>
+                <input type="text" id="studentName" required
+                    class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+                    placeholder="e.g. Gurtej Gill">
             </div>
 
-            <button 
-                id="punchBtn"
-                class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold text-xl py-4 rounded-xl hover:from-blue-600 hover:to-purple-700 transition transform hover:scale-105 active:scale-95 shadow-lg">
-                PUNCH ATTENDANCE
+            <div>
+                <label class="block text-sm font-bold mb-2 text-gray-700">Roll Number *</label>
+                <input type="text" id="rollNumber" required
+                    class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+                    placeholder="e.g. 22150">
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold mb-2 text-gray-700">PC Number *</label>
+                <select id="pcNumber" required
+                    class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none">
+                    <option value="">Select PC</option>
+                    <option value="PC-01">PC-01</option>
+                    <option value="PC-02">PC-02</option>
+                    <option value="PC-03">PC-03</option>
+                    <option value="PC-04">PC-04</option>
+                    <option value="PC-05">PC-05</option>
+                    <option value="PC-06">PC-06</option>
+                    <option value="PC-07">PC-07</option>
+                    <option value="PC-08">PC-08</option>
+                    <option value="PC-09">PC-09</option>
+                    <option value="PC-10">PC-10</option>
+                    <option value="PC-11">PC-11</option>
+                    <option value="PC-12">PC-12</option>
+                    <option value="PC-13">PC-13</option>
+                    <option value="PC-14">PC-14</option>
+                    <option value="PC-15">PC-15</option>
+                    <option value="PC-16">PC-16</option>
+                    <option value="PC-17">PC-17</option>
+                    <option value="PC-18">PC-18</option>
+                    <option value="PC-19">PC-19</option>
+                    <option value="PC-20">PC-20</option>
+                    <option value="PC-21">PC-21</option>
+                    <option value="PC-22">PC-22</option>
+                    <option value="PC-23">PC-23</option>
+                    <option value="PC-24">PC-24</option>
+                    <option value="PC-25">PC-25</option>
+                    <option value="PC-26">PC-26</option>
+                    <option value="PC-27">PC-27</option>
+                    <option value="PC-28">PC-28</option>
+                    <option value="PC-29">PC-29</option>
+                    <option value="PC-30">PC-30</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold mb-2 text-gray-700">
+                    🛠️ PC Problem / Complaint <span class="text-gray-500 font-normal">(Optional)</span>
+                </label>
+                <textarea id="complaint" rows="2"
+                    class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none"
+                    placeholder="Mouse kharab a, Keyboard ni chalda, Internet slow a..."></textarea>
+                <p class="text-xs text-gray-500 mt-1">PC ch koi problem a ta ethe likh de</p>
+            </div>
+
+            <button type="submit" id="submitBtn"
+                class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold py-4 rounded-lg hover:from-blue-600 hover:to-purple-700 transition duration-300 shadow-lg">
+                ✅ PUNCH ATTENDANCE
             </button>
-        </div>
+        </form>
 
-        <!-- Status Message -->
-        <div id="status" class="mt-6 text-center text-lg font-semibold min-h-[60px] flex items-center justify-center"></div>
+        <div id="successMsg" class="hidden mt-4 p-4 bg-green-100 border-2 border-green-500 rounded-lg text-green-800 font-bold text-center"></div>
+        <div id="errorMsg" class="hidden mt-4 p-4 bg-red-100 border-2 border-red-500 rounded-lg text-red-800 font-bold text-center"></div>
 
-        <!-- Footer -->
-        <div class="mt-8 pt-6 border-t border-gray-200 text-center text-sm text-gray-500">
+        <div class="mt-6 text-center text-sm text-gray-500">
             <p>Baba Farid Group of Institutions</p>
-            <p class="mt-1">Bathinda, Punjab</p>
+            <p>Bathinda, Punjab</p>
         </div>
-
     </div>
 
-    <!-- Firebase SDK -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
-
-        // ✅ TERA NAVA FIREBASE CONFIG - bfgi-lab-2026
+    <script>
+        // FIREBASE CONFIG - APNA CONFIG PASTE KAR
         const firebaseConfig = {
-            apiKey: "AIzaSyBvQv1EjcVqZqZqZqZqZqZqZqZqZqZqZq",
+            apiKey: "AIzaSyB6s5t8dX3x4cQ9Y2vZ8K6M1nP0qR5sT7u",
             authDomain: "bfgi-lab-2026.firebaseapp.com",
             databaseURL: "https://bfgi-lab-2026-default-rtdb.firebaseio.com",
             projectId: "bfgi-lab-2026",
             storageBucket: "bfgi-lab-2026.appspot.com",
             messagingSenderId: "123456789012",
-            appId: "1:123456789012:web:abcdef1234567890"
+            appId: "1:123456789012:web:abcdef123456"
         };
 
-        // Initialize Firebase
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
 
-        // ✅ FIXED: addEventListener use kita, onclick nahi
-        document.getElementById('punchBtn').addEventListener('click', () => {
-            const rollInput = document.getElementById('rollInput');
-            const statusDiv = document.getElementById('status');
-            const rollNo = rollInput.value.trim();
+        document.getElementById('attendanceForm').addEventListener('submit', function(e) {
+            e.preventDefault();
             
-            // Validation
-            if(!rollNo) {
-                statusDiv.innerHTML = '<span class="text-red-600">❌ Please enter Roll Number</span>';
-                rollInput.focus();
+            const name = document.getElementById('studentName').value.trim();
+            const roll = document.getElementById('rollNumber').value.trim();
+            const pc = document.getElementById('pcNumber').value;
+            const complaint = document.getElementById('complaint').value.trim();
+            const submitBtn = document.getElementById('submitBtn');
+            const successMsg = document.getElementById('successMsg');
+            const errorMsg = document.getElementById('errorMsg');
+
+            if (!name || !roll || !pc) {
+                errorMsg.textContent = '⚠️ Please fill Name, Roll No. and PC Number!';
+                errorMsg.classList.remove('hidden');
+                setTimeout(() => errorMsg.classList.add('hidden'), 3000);
                 return;
             }
 
-            // Disable button during processing
-            const btn = document.getElementById('punchBtn');
-            btn.disabled = true;
-            btn.innerHTML = 'PROCESSING...';
-            statusDiv.innerHTML = '<span class="text-blue-600">⏳ Punching attendance...</span>';
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ Submitting...';
 
-            // Get current date and time
-            const now = new Date();
-            const date = now.toISOString().split('T')[0]; // YYYY-MM-DD
-            const time = now.toLocaleTimeString('en-IN', { 
-                hour: '2-digit', 
-                minute: '2-digit', 
-                second: '2-digit',
-                hour12: true 
-            });
+            const today = new Date().toISOString().split('T')[0];
+            const timeString = new Date().toLocaleTimeString('en-IN');
             
-            // Write to Firebase
-            const attendanceRef = ref(db, `attendance/${date}/${rollNo}`);
-            set(attendanceRef, time)
+            const attendanceData = {
+                name: name,
+                roll: roll,
+                pc: pc,
+                time: timeString,
+                timestamp: firebase.database.ServerValue.TIMESTAMP
+            };
+
+            // JE COMPLAINT A TA ADD KAR DE
+            if (complaint) {
+                attendanceData.complaint = complaint;
+                attendanceData.complaintTime = timeString;
+                attendanceData.complaintStatus = 'pending';
+            }
+
+            database.ref(`attendance/${today}/${roll}`).set(attendanceData)
                 .then(() => {
-                    statusDiv.innerHTML = `
-                        <div class="text-green-600">
-                            <div class="text-2xl mb-2">✅ ATTENDANCE PUNCHED!</div>
-                            <div class="text-lg">Roll No: ${rollNo}</div>
-                            <div class="text-sm mt-2 text-gray-600">⏳ Teacher de UNLOCK da wait karo...</div>
-                        </div>
-                    `;
-                    rollInput.value = ''; // Clear input
+                    successMsg.textContent = '✅ Attendance Punched Successfully!';
+                    successMsg.classList.remove('hidden');
+                    document.getElementById('attendanceForm').reset();
                     
-                    // Re-enable button after 3 seconds
                     setTimeout(() => {
-                        btn.disabled = false;
-                        btn.innerHTML = 'PUNCH ATTENDANCE';
-                        statusDiv.innerHTML = '';
+                        successMsg.classList.add('hidden');
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = '✅ PUNCH ATTENDANCE';
                     }, 3000);
                 })
                 .catch((error) => {
-                    statusDiv.innerHTML = `
-                        <div class="text-red-600">
-                            <div class="text-xl mb-1">❌ Error!</div>
-                            <div class="text-sm">${error.message}</div>
-                            <div class="text-xs mt-2">Net check karo ya Teacher nu dasso</div>
-                        </div>
-                    `;
-                    btn.disabled = false;
-                    btn.innerHTML = 'PUNCH ATTENDANCE';
-                    console.error('Firebase Error:', error);
+                    errorMsg.textContent = '❌ Error: ' + error.message;
+                    errorMsg.classList.remove('hidden');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '✅ PUNCH ATTENDANCE';
+                    console.log(error);
                 });
         });
-
-        // Enter key support
-        document.getElementById('rollInput').addEventListener('keypress', (e) => {
-            if(e.key === 'Enter') {
-                document.getElementById('punchBtn').click();
-            }
-        });
-
-        // Auto-focus on input
-        document.getElementById('rollInput').focus();
     </script>
-
 </body>
 </html>
