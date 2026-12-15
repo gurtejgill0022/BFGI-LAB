@@ -136,13 +136,16 @@
                         <tr>
                             <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Roll No</th>
                             <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Name</th>
+                            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Lab</th>
+                            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Assistant</th>
+                            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">PC</th>
                             <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Time</th>
                             <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Status</th>
                         </tr>
                     </thead>
                     <tbody id="tableBody" class="divide-y divide-gray-200">
                         <tr>
-                            <td colspan="4" class="text-center p-8 text-gray-500">Loading...</td>
+                            <td colspan="7" class="text-center p-8 text-gray-500">Loading...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -310,6 +313,8 @@ window.renderPCGrid = function() {
                       <span class="font-bold text-lg text-gray-800">${value.name || 'No Name'}</span>
                       <span class="bg-gray-200 px-2 py-1 rounded text-xs font-bold">Roll: ${rollNo}</span>
                       <span class="bg-blue-200 px-2 py-1 rounded text-xs font-bold">${value.pc || 'No PC'}</span>
+                      <span class="bg-purple-200 px-2 py-1 rounded text-xs font-bold">${value.labNumber || '-'}</span>
+                      <span class="bg-green-200 px-2 py-1 rounded text-xs font-bold">${value.labAssistant || '-'}</span>
                       <span class="bg-yellow-100 px-2 py-1 rounded text-xs">${value.complaintTime || value.time}</span>
                     </div>
                     <p class="text-red-700 font-medium bg-white p-3 rounded border border-red-200">
@@ -336,7 +341,7 @@ window.renderPCGrid = function() {
       // ===== COMPLAINTS LOGIC END =====
       
       if (!data) {
-        tableBody.innerHTML = `<tr><td colspan="4" class="text-center p-8 text-gray-500">No students punched yet...</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="7" class="text-center p-8 text-gray-500">No students punched yet...</td></tr>`;
         document.getElementById('totalCount').textContent = '0';
         document.getElementById('unlockedCount').textContent = '0';
         document.getElementById('attendancePercent').textContent = '0%';
@@ -353,10 +358,16 @@ window.renderPCGrid = function() {
         
         const time = typeof value === 'string' ? value : value.time || 'N/A';
         const name = typeof value === 'string' ? '-' : value.name || '-';
+        const pc = typeof value === 'string' ? '-' : value.pc || '-';
+        const labNumber = typeof value === 'string' ? '-' : value.labNumber || '-';
+        const labAssistant = typeof value === 'string' ? '-' : value.labAssistant || '-';
         
         tr.innerHTML = `
           <td class="px-4 py-3 font-semibold text-gray-800">${rollNo}</td>
           <td class="px-4 py-3 text-gray-600">${name}</td>
+          <td class="px-4 py-3 font-bold text-blue-600">${labNumber}</td>
+          <td class="px-4 py-3 text-gray-600">${labAssistant}</td>
+          <td class="px-4 py-3 text-gray-600">${pc}</td>
           <td class="px-4 py-3 text-gray-600">${time}</td>
           <td class="px-4 py-3"><span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-semibold">Present</span></td>
         `;
@@ -389,11 +400,14 @@ window.renderPCGrid = function() {
         return;
       }
 
-      let csv = 'Roll No,Name,Time,Status,Date\n';
+      let csv = 'Roll No,Name,Lab Number,Lab Assistant,PC,Time,Status,Date\n';
       Object.entries(attendanceData).forEach(([rollNo, value]) => {
         const time = typeof value === 'string' ? value : value.time || 'N/A';
         const name = typeof value === 'string' ? '-' : value.name || '-';
-        csv += `${rollNo},${name},${time},Present,${today}\n`;
+        const labNumber = typeof value === 'string' ? '-' : value.labNumber || '-';
+        const labAssistant = typeof value === 'string' ? '-' : value.labAssistant || '-';
+        const pc = typeof value === 'string' ? '-' : value.pc || '-';
+        csv += `${rollNo},${name},${labNumber},${labAssistant},${pc},${time},Present,${today}\n`;
       });
 
       const blob = new Blob([csv], { type: 'text/csv' });
