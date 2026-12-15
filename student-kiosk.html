@@ -10,33 +10,20 @@
 </head>
 <body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
     <div class="container mx-auto px-4 py-8 max-w-2xl">
-        <!-- Header -->
         <div class="text-center mb-8">
             <h1 class="text-4xl font-bold text-blue-900 mb-2">BFGI Smart Lab</h1>
             <p class="text-gray-600 text-lg">Student Attendance Kiosk</p>
         </div>
-
-        <!-- Attendance Form -->
         <div class="bg-white rounded-2xl shadow-xl p-8">
             <form id="attendanceForm">
-                
-                <!-- FULL NAME FIELD -->
                 <div class="mb-4">
                     <label class="block text-gray-700 font-semibold mb-2">👤 Full Name *</label>
-                    <input type="text" id="name" required 
-                           placeholder="e.g., Gurtej Gill"
-                           class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none">
+                    <input type="text" id="name" required placeholder="e.g., Gurtej Gill" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none">
                 </div>
-
-                <!-- ROLL NUMBER FIELD -->
                 <div class="mb-4">
                     <label class="block text-gray-700 font-semibold mb-2">🎓 Roll Number *</label>
-                    <input type="text" id="roll" required 
-                           placeholder="e.g., 22150"
-                           class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none">
+                    <input type="text" id="roll" required placeholder="e.g., 22150" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none">
                 </div>
-
-                <!-- LAB NUMBER FIELD -->
                 <div class="mb-4">
                     <label class="block text-gray-700 font-semibold mb-2">🏢 Lab Number *</label>
                     <select id="labNumber" required class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none">
@@ -44,8 +31,6 @@
                         <option value="Lab-5">Lab - 5</option>
                     </select>
                 </div>
-
-                <!-- LAB ASSISTANT FIELD -->
                 <div class="mb-4">
                     <label class="block text-gray-700 font-semibold mb-2">👨‍💼 Lab Assistant Name *</label>
                     <select id="labAssistant" required class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none">
@@ -53,11 +38,8 @@
                         <option value="Gurtej Singh Gill">Gurtej Singh Gill</option>
                         <option value="Other">Other - Type Name Below</option>
                     </select>
-                    <input type="text" id="labAssistantOther" placeholder="Type assistant name..." 
-                           class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl mt-2 hidden focus:border-blue-500 focus:outline-none">
+                    <input type="text" id="labAssistantOther" placeholder="Type assistant name..." class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl mt-2 hidden focus:border-blue-500 focus:outline-none">
                 </div>
-
-                <!-- PC NUMBER FIELD - PC-30 TAK UPDATE ✅ -->
                 <div class="mb-4">
                     <label class="block text-gray-700 font-semibold mb-2">💻 PC Number *</label>
                     <select id="pc" required class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none">
@@ -94,32 +76,19 @@
                         <option value="PC-30">PC - 30</option>
                     </select>
                 </div>
-
-                <!-- COMPLAINT FIELD -->
                 <div class="mb-6">
                     <label class="block text-gray-700 font-semibold mb-2">⚠️ PC Problem / Complaint (Optional)</label>
-                    <textarea id="complaint" rows="3" 
-                              placeholder="Mouse kharab aa, Keyboard ni chalda, etc..."
-                              class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none"></textarea>
+                    <textarea id="complaint" rows="3" placeholder="Mouse kharab aa, Keyboard ni chalda, etc..." class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none"></textarea>
                 </div>
-
-                <!-- ERROR MESSAGE -->
                 <div id="errorMsg" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl mb-4"></div>
-
-                <!-- SUCCESS MESSAGE -->
                 <div id="successMsg" class="hidden bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-xl mb-4"></div>
-
-                <!-- SUBMIT BUTTON -->
-                <button type="submit" id="submitBtn" 
-                        class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold py-4 rounded-xl hover:from-blue-700 hover:to-indigo-700 transition duration-300 text-lg shadow-lg">
+                <button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold py-4 rounded-xl hover:from-blue-700 hover:to-indigo-700 transition duration-300 text-lg shadow-lg">
                     ✅ PUNCH ATTENDANCE
                 </button>
             </form>
         </div>
     </div>
-
     <script>
-        // TODO: APNA FIREBASE CONFIG PASTE KAR IDHAR
         const firebaseConfig = {
             apiKey: "YOUR_API_KEY",
             authDomain: "YOUR_AUTH_DOMAIN",
@@ -129,12 +98,8 @@
             messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
             appId: "YOUR_APP_ID"
         };
-
-        // Initialize Firebase
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
-
-        // Other select hon te input show karo
         document.getElementById('labAssistant').addEventListener('change', (e) => {
             const otherInput = document.getElementById('labAssistantOther');
             if (e.target.value === 'Other') {
@@ -145,41 +110,28 @@
                 otherInput.required = false;
             }
         });
-
-        // Form Submit Handler
         document.getElementById('attendanceForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            
             const submitBtn = document.getElementById('submitBtn');
             const errorMsg = document.getElementById('errorMsg');
             const successMsg = document.getElementById('successMsg');
-            
-            // Get all values
             const name = document.getElementById('name').value.trim();
             const roll = document.getElementById('roll').value.trim();
             const pc = document.getElementById('pc').value;
             const labNumber = document.getElementById('labNumber').value.trim();
-            const labAssistant = document.getElementById('labAssistant').value === 'Other' 
-                ? document.getElementById('labAssistantOther').value.trim() 
-                : document.getElementById('labAssistant').value;
+            const labAssistant = document.getElementById('labAssistant').value === 'Other' ? document.getElementById('labAssistantOther').value.trim() : document.getElementById('labAssistant').value;
             const complaint = document.getElementById('complaint').value.trim();
-
-            // Validation - SAB FIELD CHECK ✅
             if (!name || !roll || !pc || !labNumber || !labAssistant) {
                 errorMsg.textContent = '⚠️ Please fill Name, Roll No, PC, Lab Number & Assistant!';
                 errorMsg.classList.remove('hidden');
                 setTimeout(() => errorMsg.classList.add('hidden'), 3000);
                 return;
             }
-
             submitBtn.disabled = true;
             submitBtn.textContent = '⏳ Submitting...';
-
             try {
                 const today = new Date().toISOString().split('T')[0];
                 const timeString = new Date().toLocaleTimeString('en-IN');
-
-                // Attendance Data - SAB FIELD INCLUDE ✅
                 const attendanceData = {
                     name: name,
                     roll: roll,
@@ -189,18 +141,12 @@
                     time: timeString,
                     timestamp: firebase.database.ServerValue.TIMESTAMP
                 };
-
-                // Complaint add karo je aa ta
                 if (complaint) {
                     attendanceData.complaint = complaint;
                     attendanceData.complaintStatus = 'pending';
                     attendanceData.complaintTime = timeString;
                 }
-
-                // Firebase ch save karo
                 await database.ref(`attendance/${today}/${roll}`).set(attendanceData);
-
-                // PC Unlock Signal - LAB INFO NAAL ✅
                 await database.ref(`unlocked_pcs/${pc}`).set({
                     rollNo: roll,
                     name: name,
@@ -209,23 +155,15 @@
                     status: 'unlocked',
                     timestamp: Date.now()
                 });
-
-                // Success Message
-                successMsg.textContent = complaint 
-                    ? '✅ Attendance + Complaint Submitted!' 
-                    : '✅ Attendance Marked Successfully!';
+                successMsg.textContent = complaint ? '✅ Attendance + Complaint Submitted!' : '✅ Attendance Marked Successfully!';
                 successMsg.classList.remove('hidden');
-                
-                // Reset form
                 document.getElementById('attendanceForm').reset();
                 document.getElementById('labAssistantOther').classList.add('hidden');
-                
                 setTimeout(() => {
                     successMsg.classList.add('hidden');
                     submitBtn.disabled = false;
                     submitBtn.textContent = '✅ PUNCH ATTENDANCE';
                 }, 3000);
-
             } catch (error) {
                 errorMsg.textContent = '❌ Error: ' + error.message;
                 errorMsg.classList.remove('hidden');
