@@ -124,9 +124,48 @@
             const submitBtn = document.getElementById('submitBtn');
             const successMsg = document.getElementById('successMsg');
             const errorMsg = document.getElementById('errorMsg');
+// ===== NAVA CODE: LAB NUMBER + ASSISTANT =====
+const labNumber = document.getElementById('labNumber').value;
+const labAssistant = document.getElementById('labAssistant').value === 'Other' 
+    ? document.getElementById('labAssistantOther').value 
+    : document.getElementById('labAssistant').value;
+// ===== NAVA CODE KHATAM =====
+            <!-- LAB NUMBER FIELD - SIRF LAB 5 -->
+<div class="mb-4">
+    <label class="block text-gray-700 font-semibold mb-2">🏢 Lab Number *</label>
+    <select id="labNumber" required class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500">
+        <option value="">Select Lab...</option>
+        <option value="Lab-5">Lab - 5</option>
+    </select>
+</div>
 
-            if (!name || !roll || !pc) {
-                errorMsg.textContent = '⚠️ Please fill Name, Roll No. and PC Number!';
+<!-- LAB ASSISTANT FIELD - GURTEJ SINGH GILL -->
+<div class="mb-4">
+    <label class="block text-gray-700 font-semibold mb-2">👨‍💼 Lab Assistant Name *</label>
+    <select id="labAssistant" required class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500">
+        <option value="">Select Assistant...</option>
+        <option value="Gurtej Singh Gill">Gurtej Singh Gill</option>
+        <option value="Other">Other - Type Name Below</option>
+    </select>
+    <input type="text" id="labAssistantOther" placeholder="Type assistant name..." 
+           class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl mt-2 hidden">
+</div>
+
+<script>
+// Other select hon te input show karo
+document.getElementById('labAssistant').addEventListener('change', (e) => {
+    const otherInput = document.getElementById('labAssistantOther');
+    if (e.target.value === 'Other') {
+        otherInput.classList.remove('hidden');
+        otherInput.required = true;
+    } else {
+        otherInput.classList.add('hidden');
+        otherInput.required = false;
+    }
+});
+</script>
+            if (!name || !roll || !pc || !labNumber || !labAssistant) {
+    errorMsg.textContent = '⚠️ Please fill Name, Roll No, PC, Lab Number & Assistant!';
                 errorMsg.classList.remove('hidden');
                 setTimeout(() => errorMsg.classList.add('hidden'), 3000);
                 return;
@@ -138,15 +177,17 @@
             const today = new Date().toISOString().split('T')[0];
             const timeString = new Date().toLocaleTimeString('en-IN');
             
-            const attendanceData = {
-                name: name,
-                roll: roll,
-                pc: pc,
-                time: timeString,
-                timestamp: firebase.database.ServerValue.TIMESTAMP
-            };
+     const attendanceData = {
+    name: name,
+    roll: roll,
+    pc: pc,
+    labNumber: labNumber, // ← NAVA LINE 1
+    labAssistant: labAssistant, // ← NAVA LINE 2
+    time: timeString,
+    timestamp: firebase.database.ServerValue.TIMESTAMP
+};
 
-            // JE COMPLAINT A TA ADD KAR DE
+          // JE COMPLAINT A TA ADD KAR DE
             if (complaint) {
                 attendanceData.complaint = complaint;
                 attendanceData.complaintTime = timeString;
@@ -155,6 +196,19 @@
 
             database.ref(`attendance/${today}/${roll}`).set(attendanceData)
                 .then(() => {
+                    .then(() => {
+    // PC UNLOCK SIGNAL - LAB INFO NAAL
+    return database.ref(`unlocked_pcs/${pc}`).set({
+        rollNo: roll,
+        name: name,
+        labNumber: labNumber, // ← NAVA
+        labAssistant: labAssistant, // ← NAVA
+        status: 'unlocked',
+        timestamp: Date.now()
+    });
+})
+.then(() => {
+    successMsg.textContent = complaint ? '✅ Attendance + Complaint Submitted' : '✅ Attendance Marked!';
                     successMsg.textContent = complaint ? '✅ Attendance + Complaint Submitted!' : '✅ Attendance Punched Successfully!';
                     successMsg.classList.remove('hidden');
                     document.getElementById('attendanceForm').reset();
