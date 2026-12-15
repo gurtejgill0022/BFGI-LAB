@@ -5,167 +5,168 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BFGI Smart Lab - Student Kiosk</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 </head>
-<body class="bg-gradient-to-br from-blue-500 to-purple-600 min-h-screen flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
-        <div class="text-center mb-6">
-            <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                </svg>
-            </div>
-            <h1 class="text-3xl font-bold text-gray-800">BFGI Smart Lab</h1>
-            <p class="text-gray-600 mt-2">Student Attendance Kiosk</p>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-2xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-blue-900 mb-2">BFGI Smart Lab</h1>
+            <p class="text-gray-600 text-lg">Student Attendance Kiosk</p>
         </div>
 
-        <form id="attendanceForm" class="space-y-4">
-            <div>
-                <label class="block text-sm font-bold mb-2 text-gray-700">Full Name *</label>
-                <input type="text" id="studentName" required
-                    class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
-                    placeholder="e.g. Gurtej Gill">
-            </div>
+        <!-- Attendance Form -->
+        <div class="bg-white rounded-2xl shadow-xl p-8">
+            <form id="attendanceForm">
+                
+                <!-- FULL NAME FIELD -->
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">👤 Full Name *</label>
+                    <input type="text" id="name" required 
+                           placeholder="e.g., Gurtej Gill"
+                           class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none">
+                </div>
 
-            <div>
-                <label class="block text-sm font-bold mb-2 text-gray-700">Roll Number *</label>
-                <input type="text" id="rollNumber" required
-                    class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
-                    placeholder="e.g. 22150">
-            </div>
+                <!-- ROLL NUMBER FIELD -->
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">🎓 Roll Number *</label>
+                    <input type="text" id="roll" required 
+                           placeholder="e.g., 22150"
+                           class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none">
+                </div>
 
-            <div>
-                <label class="block text-sm font-bold mb-2 text-gray-700">PC Number *</label>
-                <select id="pcNumber" required
-                    class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none">
-                    <option value="">Select PC</option>
-                    <option value="PC-01">PC-01</option>
-                    <option value="PC-02">PC-02</option>
-                    <option value="PC-03">PC-03</option>
-                    <option value="PC-04">PC-04</option>
-                    <option value="PC-05">PC-05</option>
-                    <option value="PC-06">PC-06</option>
-                    <option value="PC-07">PC-07</option>
-                    <option value="PC-08">PC-08</option>
-                    <option value="PC-09">PC-09</option>
-                    <option value="PC-10">PC-10</option>
-                    <option value="PC-11">PC-11</option>
-                    <option value="PC-12">PC-12</option>
-                    <option value="PC-13">PC-13</option>
-                    <option value="PC-14">PC-14</option>
-                    <option value="PC-15">PC-15</option>
-                    <option value="PC-16">PC-16</option>
-                    <option value="PC-17">PC-17</option>
-                    <option value="PC-18">PC-18</option>
-                    <option value="PC-19">PC-19</option>
-                    <option value="PC-20">PC-20</option>
-                    <option value="PC-21">PC-21</option>
-                    <option value="PC-22">PC-22</option>
-                    <option value="PC-23">PC-23</option>
-                    <option value="PC-24">PC-24</option>
-                    <option value="PC-25">PC-25</option>
-                    <option value="PC-26">PC-26</option>
-                    <option value="PC-27">PC-27</option>
-                    <option value="PC-28">PC-28</option>
-                    <option value="PC-29">PC-29</option>
-                    <option value="PC-30">PC-30</option>
-                </select>
-            </div>
+                <!-- LAB NUMBER FIELD -->
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">🏢 Lab Number *</label>
+                    <select id="labNumber" required class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none">
+                        <option value="">Select Lab...</option>
+                        <option value="Lab-5">Lab - 5</option>
+                    </select>
+                </div>
 
-            <div>
-                <label class="block text-sm font-bold mb-2 text-gray-700">
-                    🛠️ PC Problem / Complaint <span class="text-gray-500 font-normal">(Optional)</span>
-                </label>
-                <textarea id="complaint" rows="2"
-                    class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none"
-                    placeholder="Mouse kharab a, Keyboard ni chalda, Internet slow a..."></textarea>
-                <p class="text-xs text-gray-500 mt-1">PC ch koi problem a ta ethe likh de</p>
-            </div>
+                <!-- LAB ASSISTANT FIELD -->
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">👨‍💼 Lab Assistant Name *</label>
+                    <select id="labAssistant" required class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none">
+                        <option value="">Select Assistant...</option>
+                        <option value="Gurtej Singh Gill">Gurtej Singh Gill</option>
+                        <option value="Other">Other - Type Name Below</option>
+                    </select>
+                    <input type="text" id="labAssistantOther" placeholder="Type assistant name..." 
+                           class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl mt-2 hidden focus:border-blue-500 focus:outline-none">
+                </div>
 
-            <button type="submit" id="submitBtn"
-                class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold py-4 rounded-lg hover:from-blue-600 hover:to-purple-700 transition duration-300 shadow-lg">
-                ✅ PUNCH ATTENDANCE
-            </button>
-        </form>
+                <!-- PC NUMBER FIELD - PC-30 TAK UPDATE ✅ -->
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">💻 PC Number *</label>
+                    <select id="pc" required class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none">
+                        <option value="">Select PC...</option>
+                        <option value="PC-1">PC - 1</option>
+                        <option value="PC-2">PC - 2</option>
+                        <option value="PC-3">PC - 3</option>
+                        <option value="PC-4">PC - 4</option>
+                        <option value="PC-5">PC - 5</option>
+                        <option value="PC-6">PC - 6</option>
+                        <option value="PC-7">PC - 7</option>
+                        <option value="PC-8">PC - 8</option>
+                        <option value="PC-9">PC - 9</option>
+                        <option value="PC-10">PC - 10</option>
+                        <option value="PC-11">PC - 11</option>
+                        <option value="PC-12">PC - 12</option>
+                        <option value="PC-13">PC - 13</option>
+                        <option value="PC-14">PC - 14</option>
+                        <option value="PC-15">PC - 15</option>
+                        <option value="PC-16">PC - 16</option>
+                        <option value="PC-17">PC - 17</option>
+                        <option value="PC-18">PC - 18</option>
+                        <option value="PC-19">PC - 19</option>
+                        <option value="PC-20">PC - 20</option>
+                        <option value="PC-21">PC - 21</option>
+                        <option value="PC-22">PC - 22</option>
+                        <option value="PC-23">PC - 23</option>
+                        <option value="PC-24">PC - 24</option>
+                        <option value="PC-25">PC - 25</option>
+                        <option value="PC-26">PC - 26</option>
+                        <option value="PC-27">PC - 27</option>
+                        <option value="PC-28">PC - 28</option>
+                        <option value="PC-29">PC - 29</option>
+                        <option value="PC-30">PC - 30</option>
+                    </select>
+                </div>
 
-        <div id="successMsg" class="hidden mt-4 p-4 bg-green-100 border-2 border-green-500 rounded-lg text-green-800 font-bold text-center"></div>
-        <div id="errorMsg" class="hidden mt-4 p-4 bg-red-100 border-2 border-red-500 rounded-lg text-red-800 font-bold text-center"></div>
+                <!-- COMPLAINT FIELD -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-semibold mb-2">⚠️ PC Problem / Complaint (Optional)</label>
+                    <textarea id="complaint" rows="3" 
+                              placeholder="Mouse kharab aa, Keyboard ni chalda, etc..."
+                              class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none"></textarea>
+                </div>
 
-        <div class="mt-6 text-center text-sm text-gray-500">
-            <p>Baba Farid Group of Institutions</p>
-            <p>Bathinda, Punjab</p>
+                <!-- ERROR MESSAGE -->
+                <div id="errorMsg" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl mb-4"></div>
+
+                <!-- SUCCESS MESSAGE -->
+                <div id="successMsg" class="hidden bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-xl mb-4"></div>
+
+                <!-- SUBMIT BUTTON -->
+                <button type="submit" id="submitBtn" 
+                        class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold py-4 rounded-xl hover:from-blue-700 hover:to-indigo-700 transition duration-300 text-lg shadow-lg">
+                    ✅ PUNCH ATTENDANCE
+                </button>
+            </form>
         </div>
     </div>
 
     <script>
-        // TERA ASLI FIREBASE CONFIG - PHOTO TON COPY KITA
+        // TODO: APNA FIREBASE CONFIG PASTE KAR IDHAR
         const firebaseConfig = {
-            apiKey: "AIzaSyC_p6K16q-DQWRmmNlK6ipu6cIwks5JBjo",
-            authDomain: "bfgi-lab-2026.firebaseapp.com",
-            databaseURL: "https://bfgi-lab-2026-default-rtdb.firebaseio.com",
-            projectId: "bfgi-lab-2026",
-            storageBucket: "bfgi-lab-2026.firebasestorage.app",
-            messagingSenderId: "1083633751976",
-            appId: "1:1083633751976:web:d7e200fcba76dcb86af9d",
-            measurementId: "G-MF35DDRHQB"
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_AUTH_DOMAIN",
+            databaseURL: "YOUR_DATABASE_URL",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_STORAGE_BUCKET",
+            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+            appId: "YOUR_APP_ID"
         };
 
+        // Initialize Firebase
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
 
-        document.getElementById('attendanceForm').addEventListener('submit', function(e) {
+        // Other select hon te input show karo
+        document.getElementById('labAssistant').addEventListener('change', (e) => {
+            const otherInput = document.getElementById('labAssistantOther');
+            if (e.target.value === 'Other') {
+                otherInput.classList.remove('hidden');
+                otherInput.required = true;
+            } else {
+                otherInput.classList.add('hidden');
+                otherInput.required = false;
+            }
+        });
+
+        // Form Submit Handler
+        document.getElementById('attendanceForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             
-            const name = document.getElementById('studentName').value.trim();
-            const roll = document.getElementById('rollNumber').value.trim();
-            const pc = document.getElementById('pcNumber').value;
-            const complaint = document.getElementById('complaint').value.trim();
             const submitBtn = document.getElementById('submitBtn');
-            const successMsg = document.getElementById('successMsg');
             const errorMsg = document.getElementById('errorMsg');
-// ===== NAVA CODE: LAB NUMBER + ASSISTANT =====
-const labNumber = document.getElementById('labNumber').value;
-const labAssistant = document.getElementById('labAssistant').value === 'Other' 
-    ? document.getElementById('labAssistantOther').value 
-    : document.getElementById('labAssistant').value;
-// ===== NAVA CODE KHATAM =====
-            <!-- LAB NUMBER FIELD - SIRF LAB 5 -->
-<div class="mb-4">
-    <label class="block text-gray-700 font-semibold mb-2">🏢 Lab Number *</label>
-    <select id="labNumber" required class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500">
-        <option value="">Select Lab...</option>
-        <option value="Lab-5">Lab - 5</option>
-    </select>
-</div>
+            const successMsg = document.getElementById('successMsg');
+            
+            // Get all values
+            const name = document.getElementById('name').value.trim();
+            const roll = document.getElementById('roll').value.trim();
+            const pc = document.getElementById('pc').value;
+            const labNumber = document.getElementById('labNumber').value.trim();
+            const labAssistant = document.getElementById('labAssistant').value === 'Other' 
+                ? document.getElementById('labAssistantOther').value.trim() 
+                : document.getElementById('labAssistant').value;
+            const complaint = document.getElementById('complaint').value.trim();
 
-<!-- LAB ASSISTANT FIELD - GURTEJ SINGH GILL -->
-<div class="mb-4">
-    <label class="block text-gray-700 font-semibold mb-2">👨‍💼 Lab Assistant Name *</label>
-    <select id="labAssistant" required class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500">
-        <option value="">Select Assistant...</option>
-        <option value="Gurtej Singh Gill">Gurtej Singh Gill</option>
-        <option value="Other">Other - Type Name Below</option>
-    </select>
-    <input type="text" id="labAssistantOther" placeholder="Type assistant name..." 
-           class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl mt-2 hidden">
-</div>
-
-<script>
-// Other select hon te input show karo
-document.getElementById('labAssistant').addEventListener('change', (e) => {
-    const otherInput = document.getElementById('labAssistantOther');
-    if (e.target.value === 'Other') {
-        otherInput.classList.remove('hidden');
-        otherInput.required = true;
-    } else {
-        otherInput.classList.add('hidden');
-        otherInput.required = false;
-    }
-});
-</script>
+            // Validation - SAB FIELD CHECK ✅
             if (!name || !roll || !pc || !labNumber || !labAssistant) {
-    errorMsg.textContent = '⚠️ Please fill Name, Roll No, PC, Lab Number & Assistant!';
+                errorMsg.textContent = '⚠️ Please fill Name, Roll No, PC, Lab Number & Assistant!';
                 errorMsg.classList.remove('hidden');
                 setTimeout(() => errorMsg.classList.add('hidden'), 3000);
                 return;
@@ -174,58 +175,64 @@ document.getElementById('labAssistant').addEventListener('change', (e) => {
             submitBtn.disabled = true;
             submitBtn.textContent = '⏳ Submitting...';
 
-            const today = new Date().toISOString().split('T')[0];
-            const timeString = new Date().toLocaleTimeString('en-IN');
-            
-     const attendanceData = {
-    name: name,
-    roll: roll,
-    pc: pc,
-    labNumber: labNumber, // ← NAVA LINE 1
-    labAssistant: labAssistant, // ← NAVA LINE 2
-    time: timeString,
-    timestamp: firebase.database.ServerValue.TIMESTAMP
-};
+            try {
+                const today = new Date().toISOString().split('T')[0];
+                const timeString = new Date().toLocaleTimeString('en-IN');
 
-          // JE COMPLAINT A TA ADD KAR DE
-            if (complaint) {
-                attendanceData.complaint = complaint;
-                attendanceData.complaintTime = timeString;
-                attendanceData.complaintStatus = 'pending';
-            }
+                // Attendance Data - SAB FIELD INCLUDE ✅
+                const attendanceData = {
+                    name: name,
+                    roll: roll,
+                    pc: pc,
+                    labNumber: labNumber,
+                    labAssistant: labAssistant,
+                    time: timeString,
+                    timestamp: firebase.database.ServerValue.TIMESTAMP
+                };
 
-            database.ref(`attendance/${today}/${roll}`).set(attendanceData)
-                .then(() => {
-                    .then(() => {
-    // PC UNLOCK SIGNAL - LAB INFO NAAL
-    return database.ref(`unlocked_pcs/${pc}`).set({
-        rollNo: roll,
-        name: name,
-        labNumber: labNumber, // ← NAVA
-        labAssistant: labAssistant, // ← NAVA
-        status: 'unlocked',
-        timestamp: Date.now()
-    });
-})
-.then(() => {
-    successMsg.textContent = complaint ? '✅ Attendance + Complaint Submitted' : '✅ Attendance Marked!';
-                    successMsg.textContent = complaint ? '✅ Attendance + Complaint Submitted!' : '✅ Attendance Punched Successfully!';
-                    successMsg.classList.remove('hidden');
-                    document.getElementById('attendanceForm').reset();
-                    
-                    setTimeout(() => {
-                        successMsg.classList.add('hidden');
-                        submitBtn.disabled = false;
-                        submitBtn.textContent = '✅ PUNCH ATTENDANCE';
-                    }, 3000);
-                })
-                .catch((error) => {
-                    errorMsg.textContent = '❌ Error: ' + error.message;
-                    errorMsg.classList.remove('hidden');
+                // Complaint add karo je aa ta
+                if (complaint) {
+                    attendanceData.complaint = complaint;
+                    attendanceData.complaintStatus = 'pending';
+                    attendanceData.complaintTime = timeString;
+                }
+
+                // Firebase ch save karo
+                await database.ref(`attendance/${today}/${roll}`).set(attendanceData);
+
+                // PC Unlock Signal - LAB INFO NAAL ✅
+                await database.ref(`unlocked_pcs/${pc}`).set({
+                    rollNo: roll,
+                    name: name,
+                    labNumber: labNumber,
+                    labAssistant: labAssistant,
+                    status: 'unlocked',
+                    timestamp: Date.now()
+                });
+
+                // Success Message
+                successMsg.textContent = complaint 
+                    ? '✅ Attendance + Complaint Submitted!' 
+                    : '✅ Attendance Marked Successfully!';
+                successMsg.classList.remove('hidden');
+                
+                // Reset form
+                document.getElementById('attendanceForm').reset();
+                document.getElementById('labAssistantOther').classList.add('hidden');
+                
+                setTimeout(() => {
+                    successMsg.classList.add('hidden');
                     submitBtn.disabled = false;
                     submitBtn.textContent = '✅ PUNCH ATTENDANCE';
-                    console.log(error);
-                });
+                }, 3000);
+
+            } catch (error) {
+                errorMsg.textContent = '❌ Error: ' + error.message;
+                errorMsg.classList.remove('hidden');
+                submitBtn.disabled = false;
+                submitBtn.textContent = '✅ PUNCH ATTENDANCE';
+                console.log(error);
+            }
         });
     </script>
 </body>
