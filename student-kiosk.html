@@ -1,180 +1,111 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BFGI Smart Lab - Student Kiosk</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BFGI Smart Lab - Student Attendance</title>
+<script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
-    <div class="container mx-auto px-4 py-8 max-w-2xl">
-        <div class="text-center mb-8">
-            <h1 class="text-4xl font-bold text-blue-900 mb-2">BFGI Smart Lab</h1>
-            <p class="text-gray-600 text-lg">Student Attendance Kiosk</p>
-        </div>
-        <div class="bg-white rounded-2xl shadow-xl p-8">
-            <form id="attendanceForm">
-                <div class="mb-4">
-                    <label class="block text-gray-700 font-semibold mb-2">👤 Full Name *</label>
-                    <input type="text" id="name" required placeholder="e.g., Gurtej Gill" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none">
-                </div>
-                <div class="mb-4">
-                    <label class="block text-gray-700 font-semibold mb-2">🎓 Roll Number *</label>
-                    <input type="text" id="roll" required placeholder="e.g., 22150" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none">
-                </div>
-                <div class="mb-4">
-                    <label class="block text-gray-700 font-semibold mb-2">🏢 Lab Number *</label>
-                    <select id="labNumber" required class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none">
-                        <option value="">Select Lab...</option>
-                        <option value="Lab-5">Lab - 5</option>
-                    </select>
-                </div>
-                <div class="mb-4">
-                    <label class="block text-gray-700 font-semibold mb-2">👨‍💼 Lab Assistant Name *</label>
-                    <select id="labAssistant" required class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none">
-                        <option value="">Select Assistant...</option>
-                        <option value="Gurtej Singh Gill">Gurtej Singh Gill</option>
-                        <option value="Other">Other - Type Name Below</option>
-                    </select>
-                    <input type="text" id="labAssistantOther" placeholder="Type assistant name..." class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl mt-2 hidden focus:border-blue-500 focus:outline-none">
-                </div>
-                <div class="mb-4">
-                    <label class="block text-gray-700 font-semibold mb-2">💻 PC Number *</label>
-                    <select id="pc" required class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none">
-                        <option value="">Select PC...</option>
-                        <option value="PC-1">PC - 1</option>
-                        <option value="PC-2">PC - 2</option>
-                        <option value="PC-3">PC - 3</option>
-                        <option value="PC-4">PC - 4</option>
-                        <option value="PC-5">PC - 5</option>
-                        <option value="PC-6">PC - 6</option>
-                        <option value="PC-7">PC - 7</option>
-                        <option value="PC-8">PC - 8</option>
-                        <option value="PC-9">PC - 9</option>
-                        <option value="PC-10">PC - 10</option>
-                        <option value="PC-11">PC - 11</option>
-                        <option value="PC-12">PC - 12</option>
-                        <option value="PC-13">PC - 13</option>
-                        <option value="PC-14">PC - 14</option>
-                        <option value="PC-15">PC - 15</option>
-                        <option value="PC-16">PC - 16</option>
-                        <option value="PC-17">PC - 17</option>
-                        <option value="PC-18">PC - 18</option>
-                        <option value="PC-19">PC - 19</option>
-                        <option value="PC-20">PC - 20</option>
-                        <option value="PC-21">PC - 21</option>
-                        <option value="PC-22">PC - 22</option>
-                        <option value="PC-23">PC - 23</option>
-                        <option value="PC-24">PC - 24</option>
-                        <option value="PC-25">PC - 25</option>
-                        <option value="PC-26">PC - 26</option>
-                        <option value="PC-27">PC - 27</option>
-                        <option value="PC-28">PC - 28</option>
-                        <option value="PC-29">PC - 29</option>
-                        <option value="PC-30">PC - 30</option>
-                    </select>
-                </div>
-                <div class="mb-6">
-                    <label class="block text-gray-700 font-semibold mb-2">⚠️ PC Problem / Complaint (Optional)</label>
-                    <textarea id="complaint" rows="3" placeholder="Mouse kharab aa, Keyboard ni chalda, etc..." class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none"></textarea>
-                </div>
-                <div id="errorMsg" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl mb-4"></div>
-                <div id="successMsg" class="hidden bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-xl mb-4"></div>
-                <button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold py-4 rounded-xl hover:from-blue-700 hover:to-indigo-700 transition duration-300 text-lg shadow-lg">
-                    ✅ PUNCH ATTENDANCE
-                </button>
-            </form>
-        </div>
-    </div>
-    <script>
-      // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+<body class="bg-gradient-to-br from-blue-900 to-purple-900 min-h-screen flex items-center justify-center p-4">
+<div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+  <div class="text-center mb-5">
+    <h1 class="text-2xl font-bold">🎓 BFGI Smart Lab</h1>
+    <p class="text-gray-600">Lab-5 | Student Attendance Kiosk</p>
+  </div>
+  <form id="attendanceForm" class="space-y-3">
+    <input type="text" id="name" placeholder="Full Name" required class="w-full px-4 py-3 border-2 rounded-lg">
+    <input type="text" id="roll" placeholder="Roll No - e.g. 22150" required class="w-full px-4 py-3 border-2 rounded-lg">
+    <select id="labNumber" required class="w-full px-4 py-3 border-2 rounded-lg">
+      <option value="">Select Lab..</option>
+      <option value="Lab-5">Lab - 5</option>
+    </select>
+    <select id="labAssistant" required class="w-full px-4 py-3 border-2 rounded-lg">
+      <option value="">Select Assistant..</option>
+      <option value="Gurtej Singh Gill">Gurtej Singh Gill</option>
+    </select>
+    <select id="pc" required class="w-full px-4 py-3 border-2 rounded-lg">
+      <option value="">Select PC..</option>
+      <option>PC-1</option><option>PC-2</option><option>PC-3</option><option>PC-4</option><option>PC-5</option>
+      <option>PC-6</option><option>PC-7</option><option>PC-8</option><option>PC-9</option><option>PC-10</option>
+      <option>PC-11</option><option>PC-12</option><option>PC-13</option><option>PC-14</option><option>PC-15</option>
+      <option>PC-16</option><option>PC-17</option><option>PC-18</option><option>PC-19</option><option>PC-20</option>
+      <option>PC-21</option><option>PC-22</option><option>PC-23</option><option>PC-24</option><option>PC-25</option>
+      <option>PC-26</option><option>PC-27</option><option>PC-28</option><option>PC-29</option><option>PC-30</option>
+    </select>
+    <textarea id="complaint" placeholder="PC Problem / Complaint (Optional)" rows="2" class="w-full px-4 py-3 border-2 rounded-lg"></textarea>
+    <button type="submit" id="submitBtn" class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold text-lg">✅ PUNCH ATTENDANCE</button>
+    <p id="errorMsg" class="text-red-600 text-center hidden font-bold"></p>
+    <p id="successMsg" class="text-green-600 text-center hidden font-bold"></p>
+  </form>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
 const firebaseConfig = {
-  apiKey: "AIzaSyC_p6KI6q-DOWRmmN1K6ipu6cIwks5Jbjo",
+  apiKey: "AIzaSyB_jQqQ3yozv-V2dmyVa-tQO7n-rTRxXVk",
   authDomain: "bfgi-lab-2026.firebaseapp.com",
   databaseURL: "https://bfgi-lab-2026-default-rtdb.firebaseio.com",
   projectId: "bfgi-lab-2026",
   storageBucket: "bfgi-lab-2026.firebasestorage.app",
-  messagingSenderId: "1083633751976",
-  appId: "1:1083633751976:web:d7e200cfcba76dcb86af9d",
-  measurementId: "G-MF35DDRHQB"
+  messagingSenderId: "624273301737",
+  appId: "1:624273301737:web:14a5e4b9c8c2b5d6e7f8g9"
 };
-        };
-        firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
-        document.getElementById('labAssistant').addEventListener('change', (e) => {
-            const otherInput = document.getElementById('labAssistantOther');
-            if (e.target.value === 'Other') {
-                otherInput.classList.remove('hidden');
-                otherInput.required = true;
-            } else {
-                otherInput.classList.add('hidden');
-                otherInput.required = false;
-            }
-        });
-        document.getElementById('attendanceForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const submitBtn = document.getElementById('submitBtn');
-            const errorMsg = document.getElementById('errorMsg');
-            const successMsg = document.getElementById('successMsg');
-            const name = document.getElementById('name').value.trim();
-            const roll = document.getElementById('roll').value.trim();
-            const pc = document.getElementById('pc').value;
-            const labNumber = document.getElementById('labNumber').value.trim();
-            const labAssistant = document.getElementById('labAssistant').value === 'Other' ? document.getElementById('labAssistantOther').value.trim() : document.getElementById('labAssistant').value;
-            const complaint = document.getElementById('complaint').value.trim();
-            if (!name || !roll || !pc || !labNumber || !labAssistant) {
-                errorMsg.textContent = '⚠️ Please fill Name, Roll No, PC, Lab Number & Assistant!';
-                errorMsg.classList.remove('hidden');
-                setTimeout(() => errorMsg.classList.add('hidden'), 3000);
-                return;
-            }
-            submitBtn.disabled = true;
-            submitBtn.textContent = '⏳ Submitting...';
-            try {
-                const today = new Date().toISOString().split('T')[0];
-                const timeString = new Date().toLocaleTimeString('en-IN');
-                const attendanceData = {
-                    name: name,
-                    roll: roll,
-                    pc: pc,
-                    labNumber: labNumber,
-                    labAssistant: labAssistant,
-                    time: timeString,
-                    timestamp: firebase.database.ServerValue.TIMESTAMP
-                };
-                if (complaint) {
-                    attendanceData.complaint = complaint;
-                    attendanceData.complaintStatus = 'pending';
-                    attendanceData.complaintTime = timeString;
-                }
-                await database.ref(`attendance/${today}/${roll}`).set(attendanceData);
-                await database.ref(`unlocked_pcs/${pc}`).set({
-                    rollNo: roll,
-                    name: name,
-                    labNumber: labNumber,
-                    labAssistant: labAssistant,
-                    status: 'unlocked',
-                    timestamp: Date.now()
-                });
-                successMsg.textContent = complaint ? '✅ Attendance + Complaint Submitted!' : '✅ Attendance Marked Successfully!';
-                successMsg.classList.remove('hidden');
-                document.getElementById('attendanceForm').reset();
-                document.getElementById('labAssistantOther').classList.add('hidden');
-                setTimeout(() => {
-                    successMsg.classList.add('hidden');
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = '✅ PUNCH ATTENDANCE';
-                }, 3000);
-            } catch (error) {
-                errorMsg.textContent = '❌ Error: ' + error.message;
-                errorMsg.classList.remove('hidden');
-                submitBtn.disabled = false;
-                submitBtn.textContent = '✅ PUNCH ATTENDANCE';
-                console.log(error);
-            }
-        });
-    </script>
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+document.getElementById('attendanceForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const submitBtn = document.getElementById('submitBtn');
+  const errorMsg = document.getElementById('errorMsg');
+  const successMsg = document.getElementById('successMsg');
+  errorMsg.classList.add('hidden');
+  successMsg.classList.add('hidden');
+
+  const name = document.getElementById('name').value.trim();
+  const roll = document.getElementById('roll').value.trim();
+  const pc = document.getElementById('pc').value;
+  const labNumber = document.getElementById('labNumber').value;
+  const labAssistant = document.getElementById('labAssistant').value;
+  const complaint = document.getElementById('complaint').value.trim();
+
+  if (!name || !roll || !pc || !labNumber || !labAssistant) {
+    errorMsg.textContent = 'Please fill Name, Roll No, PC, Lab Number & Assistant!';
+    errorMsg.classList.remove('hidden');
+    return;
+  }
+
+  submitBtn.textContent = 'Punching... Please Wait';
+  submitBtn.disabled = true;
+
+  try {
+    const today = new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'});
+    const time = new Date().toLocaleTimeString('en-IN', {timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit'});
+    await set(ref(db, 'attendance/' + today + '/' + roll), {
+      name: name,
+      roll: roll,
+      pc: pc,
+      labNumber: labNumber,
+      labAssistant: labAssistant,
+      time: time,
+      complaint: complaint,
+      complaintStatus: complaint ? 'pending' : 'none',
+      complaintTime: complaint ? time : '',
+      date: today
+    });
+    successMsg.textContent = 'Attendance Marked Successfully!';
+    successMsg.classList.remove('hidden');
+    document.getElementById('attendanceForm').reset();
+  } catch (err) {
+    errorMsg.textContent = 'Error: ' + err.message;
+    errorMsg.classList.remove('hidden');
+    alert('FIREBASE ERROR: ' + err.message);
+  }
+  submitBtn.textContent = 'PUNCH ATTENDANCE';
+  submitBtn.disabled = false;
+});
+</script>
 </body>
 </html>
