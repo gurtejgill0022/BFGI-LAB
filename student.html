@@ -1,169 +1,358 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BFGI Smart Lab - Student App</title>
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#667eea">
-    
-    <!-- FIREBASE SDK -->
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
-    
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: Arial, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
-        .container { max-width: 500px; margin: 0 auto; }
-        .card { background: white; border-radius: 20px; padding: 30px; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
-        h1 { text-align: center; color: #333; margin-bottom: 10px; font-size: 28px; }
-        .subtitle { text-align: center; color: #666; margin-bottom: 30px; font-size: 14px; }
-        .form-group { margin-bottom: 20px; }
-        label { display: block; margin-bottom: 8px; color: #333; font-weight: bold; font-size: 14px; }
-        input, select, textarea { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 10px; font-size: 16px; }
-        input:focus, select:focus, textarea:focus { outline: none; border-color: #667eea; }
-        textarea { resize: vertical; min-height: 80px; }
-        .btn { width: 100%; padding: 15px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 10px; }
-        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4); }
-        .btn-secondary { background: #28a745; }
-        .success { background: #d4edda; border: 2px solid #28a745; color: #155724; padding: 15px; border-radius: 10px; margin-top: 20px; text-align: center; display: none; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BFGI Smart Lab - Student Attendance</title>
+<script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-   <div id="mainApp" class="container" style="display: block;">
-        <div class="card">
-            <h1>💻 BFGI SMART LAB</h1>
-            <p class="subtitle">Block-C, Bathinda | PC Complaint System</p>
-            
-            <div class="form-group">
-                <label>👤 Tuhada Naam</label>
-                <input type="text" id="studentName" placeholder="Apna poora naam likho">
-            </div>
+<body class="bg-gradient-to-br from-blue-900 to-purple-900 min-h-screen flex items-center justify-center p-4">
+<div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+  <div class="text-center mb-4">
+    <h1 class="text-2xl font-bold">🎓 BFGI Smart Lab</h1>
+    <p class="text-gray-600 text-sm">Lab-5 | Student Attendance Kiosk</p>
+    <p id="pcBadge" class="text-xs font-semibold text-blue-700 bg-blue-100 inline-block px-3 py-1 rounded-full mt-2 hidden"></p>
+  </div>
 
-            <div class="form-group">
-                <label>🎓 Roll Number</label>
-                <input type="text" id="rollNumber" placeholder="Roll number daalo">
-            </div>
+  <!-- STEP 1: UID, Class, Lecture & Generate OTP -->
+  <div id="step1" class="space-y-3">
+    <input type="text" id="uid" placeholder="Enter UID / Roll No (e.g. 22150)" required class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500">
+    <input type="text" id="studentClass" placeholder="Enter Class (e.g. BCA-5 / BTech-3)" required class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500">
 
-            <div class="form-group">
-                <label>🖥️ PC Number Select Karo</label>
-                <select id="pcNumber">
-                    <option value="">-- PC Chuno --</option>
-                </select>
-            </div>
+    <select id="lecture" required class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500">
+      <option value="">Select Lecture..</option>
+      <option value="L1">Lecture 1</option>
+      <option value="L2">Lecture 2</option>
+      <option value="L3">Lecture 3</option>
+      <option value="L4">Lecture 4</option>
+      <option value="L5">Lecture 5</option>
+      <option value="L6">Lecture 6</option>
+      <option value="L7">Lecture 7</option>
+    </select>
 
-            <div class="form-group">
-                <label>⚠️ Problem Ki Hai? (Optional)</label>
-                <textarea id="problem" placeholder="Problem detail ch likho..."></textarea>
-            </div>
+    <select id="pc" required class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500">
+      <option value="">Select PC..</option>
+      <option>PC-1</option><option>PC-2</option><option>PC-3</option><option>PC-4</option><option>PC-5</option>
+      <option>PC-6</option><option>PC-7</option><option>PC-8</option><option>PC-9</option><option>PC-10</option>
+      <option>PC-11</option><option>PC-12</option><option>PC-13</option><option>PC-14</option><option>PC-15</option>
+      <option>PC-16</option><option>PC-17</option><option>PC-18</option><option>PC-19</option><option>PC-20</option>
+      <option>PC-21</option><option>PC-22</option><option>PC-23</option><option>PC-24</option><option>PC-25</option>
+      <option>PC-26</option><option>PC-27</option><option>PC-28</option><option>PC-29</option><option>PC-30</option>
+    </select>
 
-            <button class="btn btn-secondary" onclick="checkIn()">✅ Check-In Karo (Present Mark)</button>
-            <button class="btn" onclick="submitComplaint()">📤 Complaint Submit Karo</button>
+    <button type="button" id="generateOtpBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-lg font-bold text-lg transition">
+      🔑 Generate OTP on this PC
+    </button>
+  </div>
 
-            <div id="successMsg" class="success">✅ Ho Gaya!</div>
-        </div>
+  <!-- STEP 2: Show OTP, Complaint Tags & Final Attendance Form -->
+  <form id="attendanceForm" class="space-y-3 hidden mt-4 border-t pt-4">
+    <div class="bg-yellow-50 border-2 border-yellow-400 rounded-lg p-3 text-center">
+      <p class="text-xs text-gray-600 font-semibold">YOUR PC-LOCKED OTP</p>
+      <p id="displayOtp" class="text-3xl font-extrabold tracking-widest text-indigo-700 my-1">----</p>
+      <p class="text-xs text-red-600">Valid only on this PC for this lecture</p>
     </div>
 
-    <script>
-        // TERA FIREBASE CONFIG - PEHLA HI SET A
-        const firebaseConfig = {
-          apiKey: "AIzaSyC_p6KI6q-DOWRmmN1K6ipu6cIwks5Jbjo",
-          authDomain: "bfgi-lab-2026.firebaseapp.com",
-          databaseURL: "https://bfgi-lab-2026-default-rtdb.firebaseio.com",
-          projectId: "bfgi-lab-2026",
-          storageBucket: "bfgi-lab-2026.firebasestorage.app",
-          messagingSenderId: "1083633751976",
-          appId: "1:1083633751976:web:d7e200cfcba76dcb86af9d",
-          measurementId: "G-MF35DDRHQB"
-        };
-        
-        // FIREBASE START KARO
-        firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
-        
-        const TEACHER_WHATSAPP = '9501016824';
-        
-        // PAGE LOAD TE PC LIST BHARO
-        window.onload = function() {
-            const select = document.getElementById('pcNumber');
-            for (let i = 1; i <= 30; i++) {
-                const option = document.createElement('option');
-                const num = String(i).padStart(2, '0');
-                option.value = 'PC-' + num;
-                option.textContent = 'PC-' + num;
-                select.appendChild(option);
-            }
-        };
+    <input type="text" id="otpInput" placeholder="Enter the 4-digit OTP above" maxlength="4" required class="w-full px-4 py-3 border-2 rounded-lg text-center font-bold tracking-widest focus:outline-none focus:border-blue-500">
+    <input type="text" id="name" placeholder="Full Name" required class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500">
 
-        // CHECK-IN FUNCTION - FIREBASE CH SAVE HOUGA
-        function checkIn() {
-            const name = document.getElementById('studentName').value.trim();
-            const roll = document.getElementById('rollNumber').value.trim();
-            const pc = document.getElementById('pcNumber').value;
-            
-            if (!name || !roll || !pc) {
-                alert('⚠️ Pehla Naam, Roll Number te PC Number bharo!');
-                return;
-            }
-            
-            let today = new Date().toISOString().split('T')[0]; // 2026-12-11
-            let now = new Date();
-            let timeString = now.toLocaleTimeString('en-US', { 
-                hour: '2-digit', 
-                minute: '2-digit', 
-                second: '2-digit', 
-                hour12: true 
-            });
-            
-            // FIREBASE CH SAVE KARO
-            database.ref('attendance/' + today + '/' + roll).set({
-                name: name,
-                roll: roll,
-                pc: pc,
-                time: timeString,
-                timestamp: Date.now()
-            }).then(() => {
-                document.getElementById('successMsg').textContent = '✅ Check-In Ho Gaya! Tu Present Mark Ho Gaya';
-                document.getElementById('successMsg').style.display = 'block';
-                
-                document.getElementById('studentName').value = '';
-                document.getElementById('rollNumber').value = '';
-                document.getElementById('pcNumber').value = '';
-                
-                setTimeout(() => document.getElementById('successMsg').style.display = 'none', 3000);
-                
-            }).catch((error) => {
-                alert("❌ Error: " + error.message);
-                console.log(error);
-            });
-        }
+    <select id="labNumber" required class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500">
+      <option value="Lab-5" selected>Lab - 5</option>
+    </select>
+    <select id="labAssistant" required class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500">
+      <option value="Gurtej Singh Gill" selected>Gurtej Singh Gill</option>
+    </select>
 
-        function submitComplaint() {
-            const name = document.getElementById('studentName').value.trim();
-            const roll = document.getElementById('rollNumber').value.trim();
-            const pc = document.getElementById('pcNumber').value;
-            const problem = document.getElementById('problem').value.trim();
-            
-            if (!name || !roll || !pc || !problem) {
-                alert('⚠️ Saare fields bharo!');
-                return;
-            }
-            
-            const msg = `🚨 *BFGI LAB COMPLAINT* 🚨\n\n*PC Number:* ${pc}\n*Student:* ${name}\n*Roll No:* ${roll}\n*Problem:* ${problem}\n\n⏰ Time: ${new Date().toLocaleString('en-IN')}\n\nBFGI Smart Lab System`;
-            
-            const url = `https://wa.me/${TEACHER_WHATSAPP}?text=${encodeURIComponent(msg)}`;
-            window.open(url, '_blank');
-            
-            document.getElementById('successMsg').textContent = '✅ Ho Gaya! Teacher nu WhatsApp te msg chala gaya';
-            document.getElementById('successMsg').style.display = 'block';
-            
-            document.getElementById('studentName').value = '';
-            document.getElementById('rollNumber').value = '';
-            document.getElementById('pcNumber').value = '';
-            document.getElementById('problem').value = '';
-            
-            setTimeout(() => document.getElementById('successMsg').style.display = 'none', 3000);
-        }
-    </script>
+    <!-- INSTANT COMPLAINT CATEGORY TAGS -->
+    <div class="pt-1">
+      <p class="text-xs font-semibold text-gray-600 mb-2">PC Problem / Complaint Tag (Optional):</p>
+      <div class="grid grid-cols-2 gap-2" id="tagContainer">
+        <button type="button" data-tag="Mouse Issue" class="tag-btn border-2 border-gray-200 rounded-lg py-2 px-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition">🖱️ Mouse Issue</button>
+        <button type="button" data-tag="Keyboard Issue" class="tag-btn border-2 border-gray-200 rounded-lg py-2 px-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition">⌨️ Keyboard Issue</button>
+        <button type="button" data-tag="Display Issue" class="tag-btn border-2 border-gray-200 rounded-lg py-2 px-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition">🖥️ No Display</button>
+        <button type="button" data-tag="No Internet" class="tag-btn border-2 border-gray-200 rounded-lg py-2 px-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition">🌐 No Internet</button>
+      </div>
+    </div>
+
+    <textarea id="complaint" placeholder="Extra complaint details (Optional)" rows="2" class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500"></textarea>
+
+    <button type="submit" id="submitBtn" class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-bold text-lg transition">
+      ✅ Verify OTP & Punch Attendance
+    </button>
+    <button type="button" id="resetBtn" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 rounded-lg text-sm font-semibold">
+      ← Back / Reset
+    </button>
+  </form>
+
+  <!-- STEP 3: DIGITAL LAB EXIT / SIGN-OUT PASS -->
+  <div id="step3" class="hidden mt-4 border-t pt-4 text-center space-y-4">
+    <div class="bg-green-50 border-2 border-green-400 rounded-xl p-4">
+      <p class="text-xs font-bold text-green-700 uppercase">Active Lab Session</p>
+      <p id="passName" class="text-xl font-bold text-gray-800 mt-1">-</p>
+      <p id="passDetails" class="text-sm text-gray-600 mt-1">-</p>
+      <p id="passTime" class="text-xs font-semibold text-blue-700 mt-2 bg-blue-100 inline-block px-3 py-1 rounded-full">-</p>
+    </div>
+    <p class="text-xs text-gray-500">Lab chhadan ton pehlan thalle Sign Out button dabao:</p>
+    <button type="button" id="signOutBtn" class="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-lg font-bold text-lg transition">
+      🚪 Sign Out / Leave Lab
+    </button>
+  </div>
+
+  <p id="errorMsg" class="text-red-600 text-center hidden font-bold text-sm mt-3"></p>
+  <p id="successMsg" class="text-green-600 text-center hidden font-bold text-sm mt-3"></p>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, set, get, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB_jQqQ3yozv-V2dmyVa-tQO7n-rTRxXVk",
+  authDomain: "bfgi-lab-2026.firebaseapp.com",
+  databaseURL: "https://bfgi-lab-2026-default-rtdb.firebaseio.com",
+  projectId: "bfgi-lab-2026",
+  storageBucket: "bfgi-lab-2026.firebasestorage.app",
+  messagingSenderId: "624273301737",
+  appId: "1:624273301737:web:14a5e4b9c8c2b5d6e7f8g9"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// URL se PC Number auto-lock (e.g. student.html?pc=PC-5)
+const urlParams = new URLSearchParams(window.location.search);
+const autoPc = urlParams.get('pc');
+const pcSelect = document.getElementById('pc');
+const pcBadge = document.getElementById('pcBadge');
+
+function applyPcLock() {
+  if (autoPc) {
+    pcSelect.value = autoPc;
+    pcSelect.disabled = true;
+    pcSelect.classList.add('bg-gray-100', 'cursor-not-allowed');
+    pcBadge.textContent = `Locked to ${autoPc}`;
+    pcBadge.classList.remove('hidden');
+  }
+}
+applyPcLock();
+
+let activeSession = null;
+let checkedInInfo = null;
+let selectedTag = '';
+
+// Complaint Tag Toggle
+document.querySelectorAll('.tag-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tag = btn.getAttribute('data-tag');
+    if (selectedTag === tag) {
+      selectedTag = '';
+      btn.classList.remove('bg-red-100', 'border-red-500', 'text-red-700');
+      btn.classList.add('border-gray-200', 'text-gray-700');
+    } else {
+      selectedTag = tag;
+      document.querySelectorAll('.tag-btn').forEach(b => {
+        b.classList.remove('bg-red-100', 'border-red-500', 'text-red-700');
+        b.classList.add('border-gray-200', 'text-gray-700');
+      });
+      btn.classList.remove('border-gray-200', 'text-gray-700');
+      btn.classList.add('bg-red-100', 'border-red-500', 'text-red-700');
+    }
+  });
+});
+
+const step1 = document.getElementById('step1');
+const step3 = document.getElementById('step3');
+const attendanceForm = document.getElementById('attendanceForm');
+const generateOtpBtn = document.getElementById('generateOtpBtn');
+const submitBtn = document.getElementById('submitBtn');
+const resetBtn = document.getElementById('resetBtn');
+const signOutBtn = document.getElementById('signOutBtn');
+const errorMsg = document.getElementById('errorMsg');
+const successMsg = document.getElementById('successMsg');
+
+function showError(msg) {
+  errorMsg.textContent = msg;
+  errorMsg.classList.remove('hidden');
+  successMsg.classList.add('hidden');
+}
+function showSuccess(msg) {
+  successMsg.textContent = msg;
+  successMsg.classList.remove('hidden');
+  errorMsg.classList.add('hidden');
+}
+
+// STEP 1: GENERATE OTP
+generateOtpBtn.addEventListener('click', async () => {
+  errorMsg.classList.add('hidden');
+  successMsg.classList.add('hidden');
+
+  const rawUid = document.getElementById('uid').value.trim();
+  const uid = rawUid.replace(/[.#$[\]\s]/g, '').toUpperCase();
+  const studentClass = document.getElementById('studentClass').value.trim().toUpperCase();
+  const lecture = document.getElementById('lecture').value;
+  const pc = autoPc || pcSelect.value;
+
+  if (!uid || !studentClass || !lecture || !pc) {
+    showError('Please fill UID, Class, Lecture, and PC Number!');
+    return;
+  }
+
+  generateOtpBtn.textContent = 'Checking & Generating...';
+  generateOtpBtn.disabled = true;
+
+  try {
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    const time = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+    const otpRef = ref(db, `otpSessions/${today}/${lecture}/${uid}`);
+    const snap = await get(otpRef);
+
+    if (snap.exists()) {
+      const existing = snap.val();
+      if (existing.pc !== pc) {
+        showError(`❌ Blocked! UID ${uid} already generated OTP on ${existing.pc} for ${lecture}. You cannot change PC!`);
+        return;
+      }
+      if (existing.used) {
+        showError(`✅ Attendance already marked for UID ${uid} on ${existing.pc} in ${lecture}.`);
+        return;
+      }
+      activeSession = { today, lecture, uid, studentClass, pc, otp: existing.otp, otpRef };
+      document.getElementById('displayOtp').textContent = existing.otp;
+      step1.classList.add('hidden');
+      attendanceForm.classList.remove('hidden');
+      showSuccess(`Existing OTP loaded for ${pc}. Please verify below.`);
+    } else {
+      const newOtp = Math.floor(1000 + Math.random() * 9000).toString();
+      await set(otpRef, {
+        uid, studentClass, lecture, pc, otp: newOtp, used: false, generatedAt: time, date: today
+      });
+      activeSession = { today, lecture, uid, studentClass, pc, otp: newOtp, otpRef };
+      document.getElementById('displayOtp').textContent = newOtp;
+      step1.classList.add('hidden');
+      attendanceForm.classList.remove('hidden');
+    }
+  } catch (err) {
+    showError('Error: ' + err.message);
+  } finally {
+    generateOtpBtn.textContent = '🔑 Generate OTP on this PC';
+    generateOtpBtn.disabled = false;
+  }
+});
+
+// STEP 2: VERIFY OTP & PUNCH ATTENDANCE
+attendanceForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!activeSession) return;
+
+  const enteredOtp = document.getElementById('otpInput').value.trim();
+  const name = document.getElementById('name').value.trim();
+  const labNumber = document.getElementById('labNumber').value;
+  const labAssistant = document.getElementById('labAssistant').value;
+  const complaintText = document.getElementById('complaint').value.trim();
+  const fullComplaint = selectedTag
+    ? (complaintText ? `${selectedTag} - ${complaintText}` : selectedTag)
+    : complaintText;
+
+  if (enteredOtp !== activeSession.otp) {
+    showError('❌ Wrong OTP! Please enter the exact 4-digit OTP shown on this PC.');
+    return;
+  }
+
+  submitBtn.textContent = 'Marking Attendance...';
+  submitBtn.disabled = true;
+
+  try {
+    const nowTs = Date.now();
+    const time = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+    const attRef = ref(db, `attendance/${activeSession.today}/${activeSession.lecture}/${activeSession.uid}`);
+
+    await set(attRef, {
+      name,
+      roll: activeSession.uid,
+      studentClass: activeSession.studentClass,
+      lecture: activeSession.lecture,
+      pc: activeSession.pc,
+      labNumber,
+      labAssistant,
+      time,
+      checkInTs: nowTs,
+      exitTime: '',
+      durationMins: 0,
+      signedOut: false,
+      complaintTag: selectedTag || '',
+      complaint: fullComplaint,
+      complaintStatus: fullComplaint ? 'pending' : 'none',
+      complaintTime: fullComplaint ? time : '',
+      date: activeSession.today
+    });
+
+    await update(activeSession.otpRef, { used: true, verifiedAt: time });
+
+    checkedInInfo = { attRef, checkInTs: nowTs, name, ...activeSession };
+    document.getElementById('passName').textContent = name;
+    document.getElementById('passDetails').textContent = `${activeSession.uid} | ${activeSession.studentClass} | ${activeSession.lecture} | ${activeSession.pc}`;
+    document.getElementById('passTime').textContent = `Signed In: ${time}`;
+
+    attendanceForm.reset();
+    selectedTag = '';
+    document.querySelectorAll('.tag-btn').forEach(b => {
+      b.classList.remove('bg-red-100', 'border-red-500', 'text-red-700');
+      b.classList.add('border-gray-200', 'text-gray-700');
+    });
+
+    attendanceForm.classList.add('hidden');
+    step3.classList.remove('hidden');
+    showSuccess(`✅ Attendance Marked on ${activeSession.pc}! Keep this tab open to Sign Out later.`);
+    activeSession = null;
+  } catch (err) {
+    showError('Error: ' + err.message);
+  } finally {
+    submitBtn.textContent = '✅ Verify OTP & Punch Attendance';
+    submitBtn.disabled = false;
+  }
+});
+
+// STEP 3: DIGITAL LAB EXIT / SIGN-OUT
+signOutBtn.addEventListener('click', async () => {
+  if (!checkedInInfo) return;
+  if (!confirm('Kya tusi lab chhad rahe ho? Sign out confirm karo.')) return;
+
+  signOutBtn.disabled = true;
+  signOutBtn.textContent = 'Signing Out...';
+
+  try {
+    const exitTime = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+    const durationMins = Math.max(1, Math.round((Date.now() - checkedInInfo.checkInTs) / 60000));
+
+    await update(checkedInInfo.attRef, {
+      signedOut: true,
+      exitTime,
+      durationMins
+    });
+
+    showSuccess(`👋 Signed out at ${exitTime} (Total time: ${durationMins} mins).`);
+    checkedInInfo = null;
+    step3.classList.add('hidden');
+    step1.classList.remove('hidden');
+    document.getElementById('uid').value = '';
+    document.getElementById('studentClass').value = '';
+    document.getElementById('lecture').value = '';
+    applyPcLock();
+  } catch (err) {
+    showError('Sign Out Error: ' + err.message);
+  } finally {
+    signOutBtn.disabled = false;
+    signOutBtn.textContent = '🚪 Sign Out / Leave Lab';
+  }
+});
+
+resetBtn.addEventListener('click', () => {
+  attendanceForm.classList.add('hidden');
+  step1.classList.remove('hidden');
+  errorMsg.classList.add('hidden');
+  successMsg.classList.add('hidden');
+  activeSession = null;
+});
+</script>
 </body>
 </html>
