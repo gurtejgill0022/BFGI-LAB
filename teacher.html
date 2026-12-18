@@ -8,7 +8,7 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
         body { font-family: 'Inter', sans-serif; }
-        .pc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; }
+        .pc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)); gap: 8px; }
     </style>
 </head>
 <body class="p-6 bg-gray-50">
@@ -37,10 +37,10 @@
         
         <!-- Header -->
         <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
-            <div class="flex justify-between items-center">
+            <div class="flex flex-wrap justify-between items-center gap-4">
                 <div>
                     <h1 class="text-3xl font-bold text-gray-800">BFGI Smart Lab</h1>
-                    <p class="text-gray-600 mt-1">Teacher Dashboard Pro - Complete Lab Management</p>
+                    <p class="text-gray-600 mt-1">Teacher Dashboard Pro - Lecture & OTP Synced</p>
                 </div>
                 <div class="text-right">
                     <p class="text-sm text-gray-500">Date</p>
@@ -52,7 +52,7 @@
             </div>
         </div>
 
-        <!-- ✅ COMPLETE STATS - 6 CARDS HUN -->
+        <!-- 6 STATS CARDS -->
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
             <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl shadow p-4 text-white">
                 <p class="text-sm opacity-90">Total PCs</p>
@@ -80,23 +80,39 @@
             </div>
         </div>
 
-        <!-- Action Buttons -->
-        <div class="bg-white rounded-xl shadow-lg p-4 mb-6 flex flex-wrap gap-3">
-            <button onclick="downloadAttendance()" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 font-semibold transition flex items-center gap-2">
-                📥 Download Attendance Sheet
-            </button>
-            <button onclick="downloadPCReport()" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 font-semibold transition flex items-center gap-2">
-                💻 Download PC Status Report
-            </button>
-            <button onclick="togglePCManager()" class="bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 font-semibold transition flex items-center gap-2">
-                ⚙️ Manage PC Status
-            </button>
-            <button onclick="endClassSession()" class="bg-red-600 text-white px-6 py-3 rounded-lg hover:bg-red-700 font-semibold transition flex items-center gap-2">
-        🔄 End Class / Reset Lab
-    </button>
+        <!-- Action Buttons + Lecture Filter -->
+        <div class="bg-white rounded-xl shadow-lg p-4 mb-6 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-3">
+                <button onclick="downloadAttendance()" class="bg-green-600 text-white px-5 py-2.5 rounded-lg hover:bg-green-700 font-semibold transition flex items-center gap-2">
+                    📥 Download Attendance
+                </button>
+                <button onclick="downloadPCReport()" class="bg-blue-600 text-white px-5 py-2.5 rounded-lg hover:bg-blue-700 font-semibold transition flex items-center gap-2">
+                    💻 PC Status Report
+                </button>
+                <button onclick="togglePCManager()" class="bg-purple-600 text-white px-5 py-2.5 rounded-lg hover:bg-purple-700 font-semibold transition flex items-center gap-2">
+                    ⚙️ Manage PC Status
+                </button>
+                <button onclick="endClassSession()" class="bg-red-600 text-white px-5 py-2.5 rounded-lg hover:bg-red-700 font-semibold transition flex items-center gap-2">
+                    🔄 End Class / Reset Lab
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <label for="lectureFilter" class="text-sm font-semibold text-gray-700">Filter Lecture:</label>
+                <select id="lectureFilter" onchange="renderDashboard()" class="border-2 border-gray-300 rounded-lg px-3 py-2 text-sm font-semibold focus:border-blue-500 focus:outline-none">
+                    <option value="ALL">All Lectures</option>
+                    <option value="L1">Lecture 1</option>
+                    <option value="L2">Lecture 2</option>
+                    <option value="L3">Lecture 3</option>
+                    <option value="L4">Lecture 4</option>
+                    <option value="L5">Lecture 5</option>
+                    <option value="L6">Lecture 6</option>
+                    <option value="L7">Lecture 7</option>
+                </select>
+            </div>
         </div>
 
-        <!-- ===== COMPLAINTS SECTION - NAVA ADD KITA ===== -->
+        <!-- COMPLAINTS SECTION -->
         <div id="complaintsSection" class="bg-white rounded-xl shadow-lg p-6 mb-6 border-2 border-red-200">
             <div class="flex justify-between items-center mb-4">
                 <h2 class="text-2xl font-bold text-red-600 flex items-center gap-2">
@@ -108,9 +124,8 @@
                 <p class="text-gray-500 text-center py-8">Loading complaints...</p>
             </div>
         </div>
-        <!-- ===== COMPLAINTS SECTION END ===== -->
 
-        <!-- PC Status Manager - Hidden by default -->
+        <!-- PC Status Manager -->
         <div id="pcManager" class="bg-white rounded-xl shadow-lg p-6 mb-6 hidden">
             <div class="flex justify-between items-center mb-4">
                 <h2 class="text-xl font-bold text-gray-800">💻 PC Working Status Manager</h2>
@@ -118,7 +133,7 @@
                     💾 Save Changes
                 </button>
             </div>
-            <p class="text-sm text-gray-600 mb-4">Click on PC to toggle Working ✅ / Not Working ❌</p>
+            <p class="text-sm text-gray-600 mb-4">Click on Free PC to toggle Working ✅ / Not Working ❌</p>
             <div id="pcGrid" class="pc-grid"></div>
         </div>
 
@@ -134,13 +149,13 @@
                 <table class="w-full">
                     <thead class="bg-gray-100">
                         <tr>
-                            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Roll No</th>
+                            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Lecture</th>
+                            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">UID / Roll</th>
                             <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Name</th>
-                            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Lab</th>
-                            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Assistant</th>
+                            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Class</th>
                             <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">PC</th>
                             <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Time</th>
-                            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Status</th>
+                            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Status / Action</th>
                         </tr>
                     </thead>
                     <tbody id="tableBody" class="divide-y divide-gray-200">
@@ -159,7 +174,6 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getDatabase, ref, onValue, set, get, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-    // Firebase Config
     const firebaseConfig = {
       apiKey: "AIzaSyB_jQqQ3yozv-V2dmyVa-tQO7n-rTRxXVk",
       authDomain: "bfgi-lab-2026.firebaseapp.com",
@@ -173,11 +187,9 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    // ========== CONSTANTS ==========
     const TOTAL_PCS_IN_LAB = 40;
     document.getElementById('totalPCs').textContent = TOTAL_PCS_IN_LAB;
 
-    // ========== IST DATE FIX ==========
     const today = new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'});
     document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-IN', {
       timeZone: 'Asia/Kolkata',
@@ -188,13 +200,12 @@
 
     // ========== PC STATUS MANAGEMENT ==========
     let pcStatus = {};
-    
     const pcStatusRef = ref(db, 'pcStatus');
+
     onValue(pcStatusRef, (snapshot) => {
-      const data = snapshot.val() || {};
-      pcStatus = data;
+      pcStatus = snapshot.val() || {};
       updatePCStats();
-      if (document.getElementById('pcManager').classList.contains('hidden') === false) {
+      if (!document.getElementById('pcManager').classList.contains('hidden')) {
         renderPCGrid();
       }
     });
@@ -210,8 +221,7 @@
     });
 
     function updatePCStats() {
-      let working = 0;
-      let notWorking = 0;
+      let working = 0, notWorking = 0;
       Object.values(pcStatus).forEach(pc => {
         if (pc.working) working++;
         else notWorking++;
@@ -223,270 +233,260 @@
     window.togglePCManager = function() {
       const manager = document.getElementById('pcManager');
       manager.classList.toggle('hidden');
-      if (!manager.classList.contains('hidden')) {
-        renderPCGrid();
-      }
-    }
-
-window.renderPCGrid = function() {
-  const grid = document.getElementById('pcGrid');
-  grid.innerHTML = '';
-  
-  // Sare occupied PCs di list banao
-  let occupiedPCs = {};
-  Object.entries(attendanceData).forEach(([rollNo, value]) => {
-    if (typeof value === 'object' && value.pc) {
-      occupiedPCs[value.pc] = {
-        rollNo: rollNo,
-        name: value.name || '-',
-        time: value.time
-      };
-    }
-  });
-  
-  for (let i = 1; i <= TOTAL_PCS_IN_LAB; i++) {
-    const pcId = `PC-${i}`;
-    const isWorking = pcStatus[pcId]?.working !== false;
-    const isOccupied = occupiedPCs[pcId];
-    
-    const btn = document.createElement('button');
-    
-    // COLOR LOGIC: 
-    // 1. Not Working = Red ❌
-    // 2. Occupied = Blue 🔵 + Roll No
-    // 3. Working & Free = Green ✅
-    if (!isWorking) {
-      btn.className = 'p-3 rounded-lg font-bold text-sm transition bg-red-100 text-red-800 hover:bg-red-200 border-2 border-red-300';
-      btn.innerHTML = `${pcId}<br>❌<br><span class="text-xs">Not Working</span>`;
-    } else if (isOccupied) {
-      btn.className = 'p-3 rounded-lg font-bold text-sm transition bg-blue-500 text-white hover:bg-blue-600 border-2 border-blue-700 shadow-lg';
-      btn.innerHTML = `${pcId}<br>🔵<br><span class="text-xs">${isOccupied.rollNo}</span>`;
-      btn.title = `Occupied by: ${isOccupied.name}\nTime: ${isOccupied.time}`;
-    } else {
-      btn.className = 'p-3 rounded-lg font-bold text-sm transition bg-green-100 text-green-800 hover:bg-green-200 border-2 border-green-300';
-      btn.innerHTML = `${pcId}<br>✅<br><span class="text-xs">Free</span>`;
-    }
-    
-    btn.onclick = () => {
-      if (isOccupied) {
-        alert(`PC OCCUPIED!\n\nRoll No: ${isOccupied.rollNo}\nName: ${isOccupied.name}\nTime: ${isOccupied.time}\n\nStudent nu checkout karwa ke PC free karo`);
-      } else {
-        pcStatus[pcId] = { working: !isWorking, lastUpdated: Date.now() };
-        set(pcStatusRef, pcStatus);
-        renderPCGrid();
-      }
+      if (!manager.classList.contains('hidden')) renderPCGrid();
     };
-    grid.appendChild(btn);
-  }
-}
+
     window.savePCStatus = function() {
       set(pcStatusRef, pcStatus).then(() => {
         alert('✅ PC Status Saved Successfully!');
         document.getElementById('pcManager').classList.add('hidden');
       });
-    }
+    };
 
-    // ========== ATTENDANCE DATA ==========
-    let attendanceData = {};
+    // ========== ATTENDANCE DATA (NESTED LECTURE -> UID) ==========
+    let flatAttendanceList = [];
     const attendanceRef = ref(db, `attendance/${today}`);
-    const tableBody = document.getElementById('tableBody');
 
     onValue(attendanceRef, (snapshot) => {
-      const data = snapshot.val();
-      attendanceData = data || {};
-      
-      // ===== COMPLAINTS LOGIC START =====
-      const complaintsList = document.getElementById('complaintsList');
-      const complaintCount = document.getElementById('complaintCount');
-      let complaintsHTML = '';
-      let complaintNum = 0;
+      const rawData = snapshot.val() || {};
+      flatAttendanceList = [];
 
-      if (data) {
-        Object.entries(data).forEach(([rollNo, value]) => {
-          if (typeof value === 'object' && value.complaint && value.complaintStatus === 'pending') {
-            complaintNum++;
-            complaintsHTML += `
-              <div class="border-l-4 border-red-500 bg-red-50 p-4 rounded-lg shadow-md">
-                <div class="flex justify-between items-start gap-4">
-                  <div class="flex-1">
-                    <div class="flex items-center gap-2 mb-2 flex-wrap">
-                      <span class="font-bold text-lg text-gray-800">${value.name || 'No Name'}</span>
-                      <span class="bg-gray-200 px-2 py-1 rounded text-xs font-bold">Roll: ${rollNo}</span>
-                      <span class="bg-blue-200 px-2 py-1 rounded text-xs font-bold">${value.pc || 'No PC'}</span>
-                      <span class="bg-purple-200 px-2 py-1 rounded text-xs font-bold">${value.labNumber || '-'}</span>
-                      <span class="bg-green-200 px-2 py-1 rounded text-xs font-bold">${value.labAssistant || '-'}</span>
-                      <span class="bg-yellow-100 px-2 py-1 rounded text-xs">${value.complaintTime || value.time}</span>
-                    </div>
-                    <p class="text-red-700 font-medium bg-white p-3 rounded border border-red-200">
-                      ⚠️ ${value.complaint}
-                    </p>
-                  </div>
-                  <button onclick="window.resolveComplaint('${rollNo}')" 
-                    class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 font-bold text-sm whitespace-nowrap shadow">
-                    ✓ RESOLVE
-                  </button>
-                </div>
-              </div>
-            `;
+      Object.entries(rawData).forEach(([lectureKey, studentsObj]) => {
+        if (studentsObj && typeof studentsObj === 'object') {
+          if (studentsObj.roll || studentsObj.pc) {
+            flatAttendanceList.push({ lecture: '-', uid: lectureKey, ...studentsObj });
+          } else {
+            Object.entries(studentsObj).forEach(([uid, record]) => {
+              if (record && typeof record === 'object') {
+                flatAttendanceList.push({ lecture: lectureKey, uid, ...record });
+              }
+            });
           }
+        }
+      });
+
+      window.renderDashboard();
+    });
+
+    window.renderDashboard = function() {
+      const selectedLecture = document.getElementById('lectureFilter').value;
+      const filteredList = selectedLecture === 'ALL'
+        ? flatAttendanceList
+        : flatAttendanceList.filter(item => item.lecture === selectedLecture);
+
+      const tableBody = document.getElementById('tableBody');
+      if (filteredList.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="7" class="text-center p-8 text-gray-500">No students punched yet...</td></tr>`;
+      } else {
+        tableBody.innerHTML = '';
+        filteredList.forEach(item => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-gray-50';
+          tr.innerHTML = `
+            <td class="px-4 py-3 font-bold text-indigo-600">${item.lecture}</td>
+            <td class="px-4 py-3 font-semibold text-gray-800">${item.uid}</td>
+            <td class="px-4 py-3 text-gray-700">${item.name || '-'}</td>
+            <td class="px-4 py-3 text-gray-600">${item.studentClass || '-'}</td>
+            <td class="px-4 py-3 font-bold text-blue-600">${item.pc || '-'}</td>
+            <td class="px-4 py-3 text-gray-600">${item.time || '-'}</td>
+            <td class="px-4 py-3 flex items-center gap-2">
+              <span class="bg-green-100 text-green-800 px-2.5 py-1 rounded-full text-xs font-semibold">Present</span>
+              ${item.lecture !== '-' ? `
+                <button onclick="window.unlockStudentPC('${item.lecture}', '${item.uid}', '${item.pc}')" 
+                        class="bg-yellow-100 hover:bg-yellow-200 text-yellow-800 px-2 py-1 rounded text-xs font-semibold" title="Allow student to shift PC">
+                  🔓 Shift PC
+                </button>` : ''}
+            </td>
+          `;
+          tableBody.appendChild(tr);
         });
       }
 
-      complaintCount.textContent = complaintNum;
-      if (complaintNum === 0) {
-        complaintsList.innerHTML = '<div class="text-green-600 text-center py-8 font-bold text-lg">✅ All Clear! No pending complaints</div>';
-      } else {
-        complaintsList.innerHTML = complaintsHTML;
-      }
-      // ===== COMPLAINTS LOGIC END =====
-      
-      if (!data) {
-        tableBody.innerHTML = `<tr><td colspan="7" class="text-center p-8 text-gray-500">No students punched yet...</td></tr>`;
-        document.getElementById('totalCount').textContent = '0';
-        document.getElementById('unlockedCount').textContent = '0';
-        document.getElementById('attendancePercent').textContent = '0%';
-        return;
-      }
-
-      let count = 0;
-      tableBody.innerHTML = '';
-      
-      Object.entries(data).forEach(([rollNo, value]) => {
-        count++;
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-gray-50';
-        
-        const time = typeof value === 'string' ? value : value.time || 'N/A';
-        const name = typeof value === 'string' ? '-' : value.name || '-';
-        const pc = typeof value === 'string' ? '-' : value.pc || '-';
-        const labNumber = typeof value === 'string' ? '-' : value.labNumber || '-';
-        const labAssistant = typeof value === 'string' ? '-' : value.labAssistant || '-';
-        
-        tr.innerHTML = `
-          <td class="px-4 py-3 font-semibold text-gray-800">${rollNo}</td>
-          <td class="px-4 py-3 text-gray-600">${name}</td>
-          <td class="px-4 py-3 font-bold text-blue-600">${labNumber}</td>
-          <td class="px-4 py-3 text-gray-600">${labAssistant}</td>
-          <td class="px-4 py-3 text-gray-600">${pc}</td>
-          <td class="px-4 py-3 text-gray-600">${time}</td>
-          <td class="px-4 py-3"><span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-semibold">Present</span></td>
-        `;
-        tableBody.appendChild(tr);
-      });
-
+      const count = filteredList.length;
       document.getElementById('totalCount').textContent = count;
       document.getElementById('unlockedCount').textContent = count;
       const percent = TOTAL_PCS_IN_LAB > 0 ? Math.round((count / TOTAL_PCS_IN_LAB) * 100) : 0;
       document.getElementById('attendancePercent').textContent = percent + '%';
-    });
 
-    // ===== RESOLVE COMPLAINT FUNCTION =====
-    window.resolveComplaint = function(rollNo) {
-      const today = new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'});
-      if (confirm(`Resolve complaint for Roll No: ${rollNo}?`)) {
-        update(ref(db, `attendance/${today}/${rollNo}`), {
-          complaintStatus: 'resolved',
-          resolvedTime: new Date().toLocaleTimeString('en-IN', {timeZone: 'Asia/Kolkata'})
-        }).then(() => {
-          alert('✅ Complaint Resolved Successfully!');
+      const complaintsList = document.getElementById('complaintsList');
+      const complaintCount = document.getElementById('complaintCount');
+      let complaintsHTML = '';
+      let cCount = 0;
+
+      filteredList.forEach(item => {
+        if (item.complaint && item.complaintStatus === 'pending') {
+          cCount++;
+          complaintsHTML += `
+            <div class="border-l-4 border-red-500 bg-red-50 p-4 rounded-lg shadow-md">
+              <div class="flex justify-between items-start gap-4">
+                <div class="flex-1">
+                  <div class="flex items-center gap-2 mb-2 flex-wrap">
+                    <span class="font-bold text-lg text-gray-800">${item.name || 'No Name'}</span>
+                    <span class="bg-indigo-200 px-2 py-1 rounded text-xs font-bold">${item.lecture}</span>
+                    <span class="bg-gray-200 px-2 py-1 rounded text-xs font-bold">UID: ${item.uid}</span>
+                    <span class="bg-blue-200 px-2 py-1 rounded text-xs font-bold">${item.pc || 'No PC'}</span>
+                    <span class="bg-yellow-100 px-2 py-1 rounded text-xs">${item.complaintTime || item.time}</span>
+                  </div>
+                  <p class="text-red-700 font-medium bg-white p-3 rounded border border-red-200">
+                    ⚠️ ${item.complaint}
+                  </p>
+                </div>
+                <button onclick="window.resolveComplaint('${item.lecture}', '${item.uid}')" 
+                  class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 font-bold text-sm whitespace-nowrap shadow">
+                  ✓ RESOLVE
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      complaintCount.textContent = cCount;
+      complaintsList.innerHTML = cCount === 0
+        ? '<div class="text-green-600 text-center py-8 font-bold text-lg">✅ All Clear! No pending complaints</div>'
+        : complaintsHTML;
+
+      if (!document.getElementById('pcManager').classList.contains('hidden')) {
+        renderPCGrid(filteredList);
+      }
+    };
+
+    window.renderPCGrid = function(listOverride) {
+      const grid = document.getElementById('pcGrid');
+      grid.innerHTML = '';
+      const selectedLecture = document.getElementById('lectureFilter').value;
+      const activeList = listOverride || (selectedLecture === 'ALL'
+        ? flatAttendanceList
+        : flatAttendanceList.filter(i => i.lecture === selectedLecture));
+
+      let occupiedPCs = {};
+      activeList.forEach(item => {
+        if (item.pc) {
+          occupiedPCs[item.pc] = { uid: item.uid, name: item.name || '-', time: item.time, lecture: item.lecture };
+        }
+      });
+
+      for (let i = 1; i <= TOTAL_PCS_IN_LAB; i++) {
+        const pcId = `PC-${i}`;
+        const isWorking = pcStatus[pcId]?.working !== false;
+        const isOccupied = occupiedPCs[pcId];
+
+        const btn = document.createElement('button');
+        if (!isWorking) {
+          btn.className = 'p-3 rounded-lg font-bold text-sm transition bg-red-100 text-red-800 hover:bg-red-200 border-2 border-red-300';
+          btn.innerHTML = `${pcId}<br>❌<br><span class="text-xs">Faulty</span>`;
+        } else if (isOccupied) {
+          btn.className = 'p-3 rounded-lg font-bold text-sm transition bg-blue-500 text-white hover:bg-blue-600 border-2 border-blue-700 shadow-lg';
+          btn.innerHTML = `${pcId}<br>🔵<br><span class="text-xs">${isOccupied.uid}</span>`;
+          btn.title = `${isOccupied.lecture} | ${isOccupied.name} (${isOccupied.time})`;
+        } else {
+          btn.className = 'p-3 rounded-lg font-bold text-sm transition bg-green-100 text-green-800 hover:bg-green-200 border-2 border-green-300';
+          btn.innerHTML = `${pcId}<br>✅<br><span class="text-xs">Free</span>`;
+        }
+
+        btn.onclick = () => {
+          if (isOccupied) {
+            alert(`PC OCCUPIED!\n\nLecture: ${isOccupied.lecture}\nUID: ${isOccupied.uid}\nName: ${isOccupied.name}\nTime: ${isOccupied.time}`);
+          } else {
+            pcStatus[pcId] = { working: !isWorking, lastUpdated: Date.now() };
+            set(pcStatusRef, pcStatus);
+            renderPCGrid(activeList);
+          }
+        };
+        grid.appendChild(btn);
+      }
+    };
+
+    window.unlockStudentPC = function(lecture, uid, oldPc) {
+      if (confirm(`Allow UID ${uid} (${lecture}) to leave ${oldPc} and generate OTP on a new PC?`)) {
+        set(ref(db, `otpSessions/${today}/${lecture}/${uid}`), null).then(() => {
+          alert(`✅ PC Lock removed for ${uid}! Hun student nave PC te OTP generate kar sakda hai.`);
         });
       }
-    }
+    };
 
-    // ========== DOWNLOAD ATTENDANCE SHEET ==========
+    window.resolveComplaint = function(lecture, uid) {
+      if (confirm(`Resolve complaint for UID: ${uid} (${lecture})?`)) {
+        const path = lecture !== '-' ? `attendance/${today}/${lecture}/${uid}` : `attendance/${today}/${uid}`;
+        update(ref(db, path), {
+          complaintStatus: 'resolved',
+          resolvedTime: new Date().toLocaleTimeString('en-IN', {timeZone: 'Asia/Kolkata'})
+        }).then(() => alert('✅ Complaint Resolved Successfully!'));
+      }
+    };
+
     window.downloadAttendance = function() {
-      if (Object.keys(attendanceData).length === 0) {
+      if (flatAttendanceList.length === 0) {
         alert('No attendance data to download!');
         return;
       }
-
-      let csv = 'Roll No,Name,Lab Number,Lab Assistant,PC,Time,Status,Date\n';
-      Object.entries(attendanceData).forEach(([rollNo, value]) => {
-        const time = typeof value === 'string' ? value : value.time || 'N/A';
-        const name = typeof value === 'string' ? '-' : value.name || '-';
-        const labNumber = typeof value === 'string' ? '-' : value.labNumber || '-';
-        const labAssistant = typeof value === 'string' ? '-' : value.labAssistant || '-';
-        const pc = typeof value === 'string' ? '-' : value.pc || '-';
-        csv += `${rollNo},${name},${labNumber},${labAssistant},${pc},${time},Present,${today}\n`;
+      const esc = (v) => `"${String(v ?? '-').replace(/"/g, '""')}"`;
+      let csv = 'Lecture,UID,Name,Class,Lab Number,Assistant,PC,Time,Status,Date\n';
+      flatAttendanceList.forEach(item => {
+        csv += [
+          esc(item.lecture),
+          esc(item.uid),
+          esc(item.name),
+          esc(item.studentClass),
+          esc(item.labNumber),
+          esc(item.labAssistant),
+          esc(item.pc),
+          esc(item.time),
+          esc('Present'),
+          esc(today)
+        ].join(',') + '\n';
       });
-
-      const blob = new Blob([csv], { type: 'text/csv' });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = `BFGI_Attendance_${today}.csv`;
       a.click();
       window.URL.revokeObjectURL(url);
-    }
+    };
 
-    // ========== DOWNLOAD PC STATUS REPORT ==========
     window.downloadPCReport = function() {
       let csv = 'PC ID,Status,Last Updated\n';
       Object.entries(pcStatus).forEach(([pcId, data]) => {
         const status = data.working ? 'Working' : 'Not Working';
         const date = new Date(data.lastUpdated).toLocaleString('en-IN', {timeZone: 'Asia/Kolkata'});
-        csv += `${pcId},${status},${date}\n`;
+        csv += `"${pcId}","${status}","${date}"\n`;
       });
-
-      const blob = new Blob([csv], { type: 'text/csv' });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = `BFGI_PC_Status_${today}.csv`;
       a.click();
       window.URL.revokeObjectURL(url);
-    }
-// ===== END CLASS - RESET LAB FOR NEXT BATCH =====
-window.endClassSession = function() {
-    const confirmEnd = confirm(
-        "⚠️ CLASS KHATAM KARNA?\n\n" +
-        "Eh karan naal:\n" +
-        "1. Aaj di sari attendance archive ho jani\n" +
-        "2. 'Unlocked Now' count 0 ho jana\n" +
-        "3. Agle batch lai lab ready ho jani\n\n" +
-        "Confirm karo?"
-    );
-    
-    if (!confirmEnd) return;
-    
-    const today = new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'});
-    const currentTime = new Date().toLocaleTimeString('en-IN', {timeZone: 'Asia/Kolkata'});
-    
-    // STEP 1: Aaj di attendance nu archive karo
-    get(ref(db, `attendance/${today}`)).then((snapshot) => {
+    };
+
+    window.endClassSession = function() {
+      if (!confirm("⚠️ CLASS KHATAM KARNA?\n\n1. Aaj di sari attendance archive ho jani\n2. Sare OTP PC-locks clear ho jane\n3. Agle batch layi lab ready ho jani\n\nConfirm karo?")) return;
+
+      const currentTime = new Date().toLocaleTimeString('en-IN', {timeZone: 'Asia/Kolkata'});
+      get(ref(db, `attendance/${today}`)).then((snapshot) => {
         const currentData = snapshot.val();
-        
         if (currentData) {
-            const archiveTime = currentTime.replace(/:/g, '-').replace(/\s/g, '-');
-            set(ref(db, `archive/${today}_${archiveTime}`), {
-                data: currentData,
-                endTime: currentTime,
-                totalStudents: Object.keys(currentData).length
-            });
+          const archiveTime = currentTime.replace(/:/g, '-').replace(/\s/g, '-');
+          set(ref(db, `archive/${today}_${archiveTime}`), {
+            data: currentData,
+            endTime: currentTime,
+            totalRecords: flatAttendanceList.length
+          });
         }
-        
-        // STEP 2: Attendance clear karo - Next batch lai
-        set(ref(db, `attendance/${today}`), null).then(() => {
-            alert(
-                "✅ CLASS END HO GAYI!\n\n" +
-                `Students: ${currentData ? Object.keys(currentData).length : 0}\n` +
-                `Time: ${currentTime}\n\n` +
-                "Lab hun next batch lai ready a!\n" +
-                "Unlocked Now: 0"
-            );
-        });
-    }).catch((error) => {
-        alert("❌ Error: " + error.message);
-        console.log(error);
-    });
-}
-// ===== END CLASS FUNCTION KHATAM =====
+        return Promise.all([
+          set(ref(db, `attendance/${today}`), null),
+          set(ref(db, `otpSessions/${today}`), null)
+        ]);
+      }).then(() => {
+        alert("✅ CLASS END HO GAYI!\nAttendance archive ho gayi te sare OTP locks clear ho gaye.");
+      }).catch((error) => alert("❌ Error: " + error.message));
+    };
   </script>
 
   <script>
-    // ========== PASSWORD AUTH ==========
     const TEACHER_PASSWORD = "bfgi2026";
-
     function checkPassword() {
       const input = document.getElementById('passwordInput').value;
       if (input === TEACHER_PASSWORD) {
@@ -499,14 +499,12 @@ window.endClassSession = function() {
         document.getElementById('passwordInput').value = '';
       }
     }
-
     function logout() {
       if (confirm('Are you sure you want to logout?')) {
         sessionStorage.removeItem('bfgiTeacherLogin');
         location.reload();
       }
     }
-
     document.addEventListener('DOMContentLoaded', function() {
       if (sessionStorage.getItem('bfgiTeacherLogin') === 'true') {
         document.getElementById('loginScreen').style.display = 'none';
