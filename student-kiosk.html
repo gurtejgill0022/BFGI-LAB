@@ -84,7 +84,7 @@
     </button>
   </form>
 
-  <!-- STEP 3: DIGITAL LAB EXIT / SIGN-OUT PASS -->
+  <!-- STEP 3: DIGITAL LAB EXIT / SIGN-OUT PASS (SAFE - NO STORAGE ERROR) -->
   <div id="step3" class="hidden mt-4 border-t pt-4 text-center space-y-4">
     <div class="bg-green-50 border-2 border-green-400 rounded-xl p-4">
       <p class="text-xs font-bold text-green-700 uppercase">Active Lab Session</p>
@@ -103,16 +103,8 @@
           class="w-full px-3 py-2 border-2 rounded-lg text-sm focus:outline-none focus:border-blue-500"></textarea>
       </div>
       <div>
-        <label for="workFile" class="block text-xs font-semibold text-gray-700 mb-1">
-          Upload File / Screenshot (Optional, max 2MB)
-        </label>
-        <input type="file" id="workFile"
-          accept=".cpp,.c,.py,.java,.js,.html,.css,.txt,.pdf,.png,.jpg,.jpeg"
-          class="w-full px-2 py-2 border-2 rounded-lg text-xs bg-white focus:outline-none focus:border-blue-500">
-      </div>
-      <div>
         <label for="workLink" class="block text-xs font-semibold text-gray-700 mb-1">
-          Or File / Drive Link (Optional)
+          Google Drive / File Link (Optional)
         </label>
         <input type="url" id="workLink"
           placeholder="https://drive.google.com/..."
@@ -133,7 +125,6 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getDatabase, ref, set, get, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
-import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyB_jQqQ3yozv-V2dmyVa-tQO7n-rTRxXVk",
@@ -147,8 +138,8 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
-const storage = getStorage(app);
 
+// URL se PC Number auto-lock (e.g. student.html?pc=PC-5)
 const urlParams = new URLSearchParams(window.location.search);
 const autoPc = urlParams.get('pc');
 const pcSelect = document.getElementById('pc');
@@ -344,7 +335,7 @@ attendanceForm.addEventListener('submit', async (e) => {
   }
 });
 
-// STEP 3: DIGITAL LAB EXIT / SIGN-OUT + FILE UPLOAD
+// STEP 3: DIGITAL LAB EXIT / SIGN-OUT
 signOutBtn.addEventListener('click', async () => {
   if (!checkedInInfo) return;
   if (!confirm('Kya tusi lab chhad rahe ho? Sign out confirm karo.')) return;
@@ -353,42 +344,23 @@ signOutBtn.addEventListener('click', async () => {
   signOutBtn.textContent = 'Signing Out...';
 
   try {
-    const fileInput = document.getElementById('workFile');
-    const file = fileInput.files[0];
-    let finalWorkLink = document.getElementById('workLink').value.trim();
-    let uploadedFileName = '';
-
-    if (file) {
-      if (file.size > 2 * 1024 * 1024) {
-        showError('File 2MB ton vaddi hai! Drive link paste karo.');
-        return;
-      }
-      signOutBtn.textContent = 'Uploading File...';
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-      const filePath = `labSubmissions/${checkedInInfo.today}/${checkedInInfo.lecture}/${checkedInInfo.uid}_${Date.now()}_${safeName}`;
-      const sRef = storageRef(storage, filePath);
-      await uploadBytes(sRef, file);
-      finalWorkLink = await getDownloadURL(sRef);
-      uploadedFileName = file.name;
-    }
-
     const exitTime = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
     const durationMins = Math.max(1, Math.round((Date.now() - checkedInInfo.checkInTs) / 60000));
     const workSummary = document.getElementById('workSummary').value.trim();
+    const workLink = document.getElementById('workLink').value.trim();
 
     await update(checkedInInfo.attRef, {
       signedOut: true,
       exitTime,
       durationMins,
       workSummary: workSummary || '-',
-      workLink: finalWorkLink || '',
-      workFileName: uploadedFileName || '',
+      workLink: workLink || '',
+      workFileName: workLink ? 'Open Link' : '',
       workSubmittedAt: exitTime
     });
 
     document.getElementById('workSummary').value = '';
     document.getElementById('workLink').value = '';
-    fileInput.value = '';
 
     showSuccess(`👋 Signed out at ${exitTime} (Total time: ${durationMins} mins).`);
     checkedInInfo = null;
@@ -399,7 +371,7 @@ signOutBtn.addEventListener('click', async () => {
     document.getElementById('lecture').value = '';
     applyPcLock();
   } catch (err) {
-    showError('Upload / Sign Out Error: ' + err.message + ' (Je Storage rules locked hon taan Drive link paste karo)');
+    showError('Sign Out Error: ' + err.message);
   } finally {
     signOutBtn.disabled = false;
     signOutBtn.textContent = '🚪 Sign Out / Leave Lab';
