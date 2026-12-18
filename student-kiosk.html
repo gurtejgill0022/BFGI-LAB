@@ -8,22 +8,30 @@
 </head>
 <body class="bg-gradient-to-br from-blue-900 to-purple-900 min-h-screen flex items-center justify-center p-4">
 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
-  <div class="text-center mb-5">
+  <div class="text-center mb-4">
     <h1 class="text-2xl font-bold">🎓 BFGI Smart Lab</h1>
-    <p class="text-gray-600">Lab-5 | Student Attendance Kiosk</p>
+    <p class="text-gray-600 text-sm">Lab-5 | Student Attendance Kiosk</p>
+    <p id="pcBadge" class="text-xs font-semibold text-blue-700 bg-blue-100 inline-block px-3 py-1 rounded-full mt-2 hidden"></p>
   </div>
-  <form id="attendanceForm" class="space-y-3">
-    <input type="text" id="name" placeholder="Full Name" required class="w-full px-4 py-3 border-2 rounded-lg">
-    <input type="text" id="roll" placeholder="Roll No - e.g. 22150" required class="w-full px-4 py-3 border-2 rounded-lg">
-    <select id="labNumber" required class="w-full px-4 py-3 border-2 rounded-lg">
-      <option value="">Select Lab..</option>
-      <option value="Lab-5">Lab - 5</option>
+
+  <!-- STEP 1: UID, Class, Lecture & Generate OTP -->
+  <div id="step1" class="space-y-3">
+    <input type="text" id="uid" placeholder="Enter UID / Roll No (e.g. 22150)" required class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500">
+    
+    <input type="text" id="studentClass" placeholder="Enter Class (e.g. BCA-5 / BTech-3)" required class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500">
+
+    <select id="lecture" required class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500">
+      <option value="">Select Lecture..</option>
+      <option value="L1">Lecture 1</option>
+      <option value="L2">Lecture 2</option>
+      <option value="L3">Lecture 3</option>
+      <option value="L4">Lecture 4</option>
+      <option value="L5">Lecture 5</option>
+      <option value="L6">Lecture 6</option>
+      <option value="L7">Lecture 7</option>
     </select>
-    <select id="labAssistant" required class="w-full px-4 py-3 border-2 rounded-lg">
-      <option value="">Select Assistant..</option>
-      <option value="Gurtej Singh Gill">Gurtej Singh Gill</option>
-    </select>
-    <select id="pc" required class="w-full px-4 py-3 border-2 rounded-lg">
+
+    <select id="pc" required class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500">
       <option value="">Select PC..</option>
       <option>PC-1</option><option>PC-2</option><option>PC-3</option><option>PC-4</option><option>PC-5</option>
       <option>PC-6</option><option>PC-7</option><option>PC-8</option><option>PC-9</option><option>PC-10</option>
@@ -32,16 +40,47 @@
       <option>PC-21</option><option>PC-22</option><option>PC-23</option><option>PC-24</option><option>PC-25</option>
       <option>PC-26</option><option>PC-27</option><option>PC-28</option><option>PC-29</option><option>PC-30</option>
     </select>
-    <textarea id="complaint" placeholder="PC Problem / Complaint (Optional)" rows="2" class="w-full px-4 py-3 border-2 rounded-lg"></textarea>
-    <button type="submit" id="submitBtn" class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold text-lg">✅ PUNCH ATTENDANCE</button>
-    <p id="errorMsg" class="text-red-600 text-center hidden font-bold"></p>
-    <p id="successMsg" class="text-green-600 text-center hidden font-bold"></p>
+
+    <button type="button" id="generateOtpBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-lg font-bold text-lg transition">
+      🔑 Generate OTP on this PC
+    </button>
+  </div>
+
+  <!-- STEP 2: Show OTP & Final Attendance Form -->
+  <form id="attendanceForm" class="space-y-3 hidden mt-4 border-t pt-4">
+    <div class="bg-yellow-50 border-2 border-yellow-400 rounded-lg p-3 text-center">
+      <p class="text-xs text-gray-600 font-semibold">YOUR PC-LOCKED OTP</p>
+      <p id="displayOtp" class="text-3xl font-extrabold tracking-widest text-indigo-700 my-1">----</p>
+      <p class="text-xs text-red-600">Valid only on this PC for this lecture</p>
+    </div>
+
+    <input type="text" id="otpInput" placeholder="Enter the 4-digit OTP above" maxlength="4" required class="w-full px-4 py-3 border-2 rounded-lg text-center font-bold tracking-widest focus:outline-none focus:border-blue-500">
+    <input type="text" id="name" placeholder="Full Name" required class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500">
+
+    <select id="labNumber" required class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500">
+      <option value="Lab-5" selected>Lab - 5</option>
+    </select>
+    <select id="labAssistant" required class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500">
+      <option value="Gurtej Singh Gill" selected>Gurtej Singh Gill</option>
+    </select>
+
+    <textarea id="complaint" placeholder="PC Problem / Complaint (Optional)" rows="2" class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500"></textarea>
+
+    <button type="submit" id="submitBtn" class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-bold text-lg transition">
+      ✅ Verify OTP & Punch Attendance
+    </button>
+    <button type="button" id="resetBtn" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 rounded-lg text-sm font-semibold">
+      ← Back / Reset
+    </button>
   </form>
+
+  <p id="errorMsg" class="text-red-600 text-center hidden font-bold text-sm mt-3"></p>
+  <p id="successMsg" class="text-green-600 text-center hidden font-bold text-sm mt-3"></p>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+import { getDatabase, ref, set, get, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyB_jQqQ3yozv-V2dmyVa-tQO7n-rTRxXVk",
@@ -56,55 +95,184 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
-document.getElementById('attendanceForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const submitBtn = document.getElementById('submitBtn');
-  const errorMsg = document.getElementById('errorMsg');
-  const successMsg = document.getElementById('successMsg');
+// URL se PC Number auto-lock (e.g. index.html?pc=PC-5)
+const urlParams = new URLSearchParams(window.location.search);
+const autoPc = urlParams.get('pc');
+const pcSelect = document.getElementById('pc');
+const pcBadge = document.getElementById('pcBadge');
+
+function applyPcLock() {
+  if (autoPc) {
+    pcSelect.value = autoPc;
+    pcSelect.disabled = true;
+    pcSelect.classList.add('bg-gray-100', 'cursor-not-allowed');
+    pcBadge.textContent = `Locked to ${autoPc}`;
+    pcBadge.classList.remove('hidden');
+  }
+}
+applyPcLock();
+
+let activeSession = null; // Stores current verified OTP session
+
+const step1 = document.getElementById('step1');
+const attendanceForm = document.getElementById('attendanceForm');
+const generateOtpBtn = document.getElementById('generateOtpBtn');
+const submitBtn = document.getElementById('submitBtn');
+const resetBtn = document.getElementById('resetBtn');
+const errorMsg = document.getElementById('errorMsg');
+const successMsg = document.getElementById('successMsg');
+
+function showError(msg) {
+  errorMsg.textContent = msg;
+  errorMsg.classList.remove('hidden');
+  successMsg.classList.add('hidden');
+}
+function showSuccess(msg) {
+  successMsg.textContent = msg;
+  successMsg.classList.remove('hidden');
+  errorMsg.classList.add('hidden');
+}
+
+// STEP 1: GENERATE OTP LOGIC
+generateOtpBtn.addEventListener('click', async () => {
   errorMsg.classList.add('hidden');
   successMsg.classList.add('hidden');
 
+  const rawUid = document.getElementById('uid').value.trim();
+  const uid = rawUid.replace(/[.#$[\]\s]/g, '').toUpperCase();
+  const studentClass = document.getElementById('studentClass').value.trim().toUpperCase();
+  const lecture = document.getElementById('lecture').value;
+  const pc = autoPc || pcSelect.value;
+
+  if (!uid || !studentClass || !lecture || !pc) {
+    showError('Please fill UID, Class, Lecture, and PC Number!');
+    return;
+  }
+
+  generateOtpBtn.textContent = 'Checking & Generating...';
+  generateOtpBtn.disabled = true;
+
+  try {
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    const time = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+
+    // Path: otpSessions/2026-12-18/L1/22150
+    const otpRef = ref(db, `otpSessions/${today}/${lecture}/${uid}`);
+    const snap = await get(otpRef);
+
+    if (snap.exists()) {
+      const existing = snap.val();
+
+      // Agar student ne kisi AUR PC par is lecture mein pehle hi OTP generate kar liya hai
+      if (existing.pc !== pc) {
+        showError(`❌ Blocked! UID ${uid} already generated OTP on ${existing.pc} for ${lecture}. You cannot change PC!`);
+        return;
+      }
+
+      // Agar usi PC par attendance pehle hi mark ho chuki hai
+      if (existing.used) {
+        showError(`✅ Attendance already marked for UID ${uid} on ${existing.pc} in ${lecture}.`);
+        return;
+      }
+
+      // Agar usi PC par OTP pehle generate hua tha par submit nahi kiya tha, to wahi OTP dobara dikhao
+      activeSession = { today, lecture, uid, studentClass, pc, otp: existing.otp, otpRef };
+      document.getElementById('displayOtp').textContent = existing.otp;
+      step1.classList.add('hidden');
+      attendanceForm.classList.remove('hidden');
+      showSuccess(`Existing OTP loaded for ${pc}. Please verify below.`);
+    } else {
+      // Naya 4-digit OTP generate karke PC ke saath Firebase mein lock karo
+      const newOtp = Math.floor(1000 + Math.random() * 9000).toString();
+      await set(otpRef, {
+        uid,
+        studentClass,
+        lecture,
+        pc,
+        otp: newOtp,
+        used: false,
+        generatedAt: time,
+        date: today
+      });
+
+      activeSession = { today, lecture, uid, studentClass, pc, otp: newOtp, otpRef };
+      document.getElementById('displayOtp').textContent = newOtp;
+      step1.classList.add('hidden');
+      attendanceForm.classList.remove('hidden');
+    }
+  } catch (err) {
+    showError('Error: ' + err.message);
+  } finally {
+    generateOtpBtn.textContent = '🔑 Generate OTP on this PC';
+    generateOtpBtn.disabled = false;
+  }
+});
+
+// STEP 2: VERIFY OTP & PUNCH ATTENDANCE
+attendanceForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!activeSession) return;
+
+  const enteredOtp = document.getElementById('otpInput').value.trim();
   const name = document.getElementById('name').value.trim();
-  const roll = document.getElementById('roll').value.trim();
-  const pc = document.getElementById('pc').value;
   const labNumber = document.getElementById('labNumber').value;
   const labAssistant = document.getElementById('labAssistant').value;
   const complaint = document.getElementById('complaint').value.trim();
 
-  if (!name || !roll || !pc || !labNumber || !labAssistant) {
-    errorMsg.textContent = 'Please fill Name, Roll No, PC, Lab Number & Assistant!';
-    errorMsg.classList.remove('hidden');
+  if (enteredOtp !== activeSession.otp) {
+    showError('❌ Wrong OTP! Please enter the exact 4-digit OTP shown on this PC.');
     return;
   }
 
-  submitBtn.textContent = 'Punching... Please Wait';
+  submitBtn.textContent = 'Marking Attendance...';
   submitBtn.disabled = true;
 
   try {
-    const today = new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'});
-    const time = new Date().toLocaleTimeString('en-IN', {timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit'});
-    await set(ref(db, 'attendance/' + today + '/' + roll), {
-      name: name,
-      roll: roll,
-      pc: pc,
-      labNumber: labNumber,
-      labAssistant: labAssistant,
-      time: time,
-      complaint: complaint,
+    const time = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+    const attRef = ref(db, `attendance/${activeSession.today}/${activeSession.lecture}/${activeSession.uid}`);
+
+    await set(attRef, {
+      name,
+      roll: activeSession.uid,
+      studentClass: activeSession.studentClass,
+      lecture: activeSession.lecture,
+      pc: activeSession.pc,
+      labNumber,
+      labAssistant,
+      time,
+      complaint,
       complaintStatus: complaint ? 'pending' : 'none',
       complaintTime: complaint ? time : '',
-      date: today
+      date: activeSession.today
     });
-    successMsg.textContent = 'Attendance Marked Successfully!';
-    successMsg.classList.remove('hidden');
-    document.getElementById('attendanceForm').reset();
+
+    // OTP ko "used: true" mark karo taaki dobara use na ho sake
+    await update(activeSession.otpRef, { used: true, verifiedAt: time });
+
+    showSuccess(`✅ Attendance Marked Successfully for ${activeSession.uid} on ${activeSession.pc} (${activeSession.lecture})!`);
+    attendanceForm.reset();
+    document.getElementById('uid').value = '';
+    document.getElementById('studentClass').value = '';
+    document.getElementById('lecture').value = '';
+    activeSession = null;
+    attendanceForm.classList.add('hidden');
+    step1.classList.remove('hidden');
+    applyPcLock();
   } catch (err) {
-    errorMsg.textContent = 'Error: ' + err.message;
-    errorMsg.classList.remove('hidden');
-    alert('FIREBASE ERROR: ' + err.message);
+    showError('Error: ' + err.message);
+  } finally {
+    submitBtn.textContent = '✅ Verify OTP & Punch Attendance';
+    submitBtn.disabled = false;
   }
-  submitBtn.textContent = 'PUNCH ATTENDANCE';
-  submitBtn.disabled = false;
+});
+
+// Reset button
+resetBtn.addEventListener('click', () => {
+  attendanceForm.classList.add('hidden');
+  step1.classList.remove('hidden');
+  errorMsg.classList.add('hidden');
+  successMsg.classList.add('hidden');
+  activeSession = null;
 });
 </script>
 </body>
