@@ -198,7 +198,6 @@
       year: 'numeric'
     });
 
-    // PC STATUS
     let pcStatus = {};
     const pcStatusRef = ref(db, 'pcStatus');
     onValue(pcStatusRef, (snapshot) => {
@@ -235,7 +234,6 @@
       });
     };
 
-    // ATTENDANCE
     let flatAttendanceList = [];
     const attendanceRef = ref(db, `attendance/${today}`);
 
@@ -283,9 +281,10 @@
             : `${item.time || '-'} <span class="text-xs text-blue-600 font-semibold">(In Lab)</span>`;
 
           const safeSummary = escapeAttr(item.workSummary || '-');
+          const safeFileName = escapeAttr(item.workFileName || 'Open File/Link');
           const safeLink = item.workLink && /^https?:\/\//i.test(item.workLink) ? escapeAttr(item.workLink) : '';
           const workHtml = safeLink
-            ? `${safeSummary}<br><a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="text-xs text-blue-600 underline font-semibold">📎 Open File/Link</a>`
+            ? `${safeSummary}<br><a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="text-xs text-blue-600 underline font-semibold">📎 ${safeFileName}</a>`
             : safeSummary;
 
           const statusBadge = item.signedOut
@@ -321,7 +320,6 @@
       document.getElementById('unlockedCount').textContent = activeInLab;
       document.getElementById('attendancePercent').textContent = (TOTAL_PCS_IN_LAB > 0 ? Math.round((total / TOTAL_PCS_IN_LAB) * 100) : 0) + '%';
 
-      // COMPLAINTS WITH CATEGORY TAG
       const complaintsList = document.getElementById('complaintsList');
       const complaintCount = document.getElementById('complaintCount');
       let complaintsHTML = '';
@@ -437,7 +435,7 @@
         return;
       }
       const esc = (v) => `"${String(v ?? '-').replace(/"/g, '""')}"`;
-      let csv = 'Lecture,UID,Name,Class,Lab Number,Assistant,PC,In Time,Exit Time,Duration (Mins),Work Summary,Work Link,Complaint Tag,Complaint,Date\n';
+      let csv = 'Lecture,UID,Name,Class,Lab Number,Assistant,PC,In Time,Exit Time,Duration (Mins),Work Summary,File Name,Work Link,Complaint Tag,Complaint,Date\n';
       flatAttendanceList.forEach(item => {
         csv += [
           esc(item.lecture),
@@ -451,6 +449,7 @@
           esc(item.exitTime || 'In Lab'),
           esc(item.durationMins || 0),
           esc(item.workSummary || '-'),
+          esc(item.workFileName || '-'),
           esc(item.workLink || '-'),
           esc(item.complaintTag || '-'),
           esc(item.complaint || '-'),
