@@ -45,7 +45,7 @@
     </button>
   </div>
 
-  <!-- STEP 2: Show OTP, Complaint Tags & Final Attendance Form -->
+  <!-- STEP 2: Show OTP, Teacher Name, Complaint Tags & Final Attendance Form -->
   <form id="attendanceForm" class="space-y-3 hidden mt-4 border-t pt-4">
     <div class="bg-yellow-50 border-2 border-yellow-400 rounded-lg p-3 text-center">
       <p class="text-xs text-gray-600 font-semibold">YOUR PC-LOCKED OTP</p>
@@ -55,6 +55,7 @@
 
     <input type="text" id="otpInput" placeholder="Enter the 4-digit OTP above" maxlength="4" required class="w-full px-4 py-3 border-2 rounded-lg text-center font-bold tracking-widest focus:outline-none focus:border-blue-500">
     <input type="text" id="name" placeholder="Full Name" required class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500">
+    <input type="text" id="teacherName" placeholder="Teacher Name (Kehre teacher di lab a)" required class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500">
 
     <select id="labNumber" required class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500">
       <option value="Lab-5" selected>Lab - 5</option>
@@ -90,6 +91,7 @@
       <p class="text-xs font-bold text-green-700 uppercase">Active Lab Session</p>
       <p id="passName" class="text-xl font-bold text-gray-800 mt-1">-</p>
       <p id="passDetails" class="text-sm text-gray-600 mt-1">-</p>
+      <p id="passTeacher" class="text-xs font-semibold text-indigo-700 mt-1">Teacher: -</p>
       <p id="passTime" class="text-xs font-semibold text-blue-700 mt-2 bg-blue-100 inline-block px-3 py-1 rounded-full">-</p>
     </div>
 
@@ -143,7 +145,6 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
-// URL se PC Number auto-lock (e.g. student.html?pc=PC-5)
 const urlParams = new URLSearchParams(window.location.search);
 const autoPc = urlParams.get('pc');
 const pcSelect = document.getElementById('pc');
@@ -194,6 +195,7 @@ function saveActiveSessionLocal(info) {
     studentClass: info.studentClass,
     pc: info.pc,
     name: info.name,
+    teacherName: info.teacherName || '-',
     checkInTs: info.checkInTs,
     time: info.time
   }));
@@ -210,6 +212,7 @@ function showSignOutPass(info) {
   };
   document.getElementById('passName').textContent = info.name;
   document.getElementById('passDetails').textContent = `${info.uid} | ${info.studentClass} | ${info.lecture} | ${info.pc}`;
+  document.getElementById('passTeacher').textContent = `Teacher: ${info.teacherName || '-'}`;
   document.getElementById('passTime').textContent = `Signed In: ${info.time}`;
   step1.classList.add('hidden');
   attendanceForm.classList.add('hidden');
@@ -228,6 +231,7 @@ async function restoreActiveSession() {
     }
     const snap = await get(ref(db, `attendance/${saved.today}/${saved.lecture}/${saved.uid}`));
     if (snap.exists() && !snap.val().signedOut) {
+      saved.teacherName = snap.val().teacherName || saved.teacherName || '-';
       showSignOutPass(saved);
       showSuccess(`🔄 Active lab session restored on ${saved.pc}.`);
     } else {
@@ -289,7 +293,6 @@ generateOtpBtn.addEventListener('click', async () => {
         return;
       }
       if (existing.used) {
-        // Agar attendance lag chuki hai aur student ne browser band/incognito se khola hai to Sign-Out Pass resume karo
         const attSnap = await get(ref(db, `attendance/${today}/${lecture}/${uid}`));
         if (attSnap.exists() && !attSnap.val().signedOut) {
           const att = attSnap.val();
@@ -300,6 +303,7 @@ generateOtpBtn.addEventListener('click', async () => {
             studentClass: att.studentClass || studentClass,
             pc: att.pc || pc,
             name: att.name || uid,
+            teacherName: att.teacherName || '-',
             checkInTs: att.checkInTs || Date.now(),
             time: att.time || '-'
           };
@@ -341,6 +345,7 @@ attendanceForm.addEventListener('submit', async (e) => {
 
   const enteredOtp = document.getElementById('otpInput').value.trim();
   const name = document.getElementById('name').value.trim();
+  const teacherName = document.getElementById('teacherName').value.trim();
   const labNumber = document.getElementById('labNumber').value;
   const labAssistant = document.getElementById('labAssistant').value;
   const complaintText = document.getElementById('complaint').value.trim();
@@ -350,6 +355,11 @@ attendanceForm.addEventListener('submit', async (e) => {
 
   if (enteredOtp !== activeSession.otp) {
     showError('❌ Wrong OTP! Please enter the exact 4-digit OTP shown on this PC.');
+    return;
+  }
+
+  if (!teacherName) {
+    showError('Please enter Teacher Name!');
     return;
   }
 
@@ -363,6 +373,7 @@ attendanceForm.addEventListener('submit', async (e) => {
 
     await set(attRef, {
       name,
+      teacherName,
       roll: activeSession.uid,
       studentClass: activeSession.studentClass,
       lecture: activeSession.lecture,
@@ -394,6 +405,7 @@ attendanceForm.addEventListener('submit', async (e) => {
       studentClass: activeSession.studentClass,
       pc: activeSession.pc,
       name,
+      teacherName,
       checkInTs: nowTs,
       time
     };
@@ -469,7 +481,6 @@ resetBtn.addEventListener('click', () => {
   activeSession = null;
 });
 
-// Auto-restore active session on page load / refresh
 restoreActiveSession();
 </script>
 </body>
