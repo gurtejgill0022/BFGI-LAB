@@ -14,9 +14,15 @@
     <p id="pcBadge" class="text-xs font-semibold text-blue-700 bg-blue-100 inline-block px-3 py-1 rounded-full mt-2 hidden"></p>
   </div>
 
-  <!-- STEP 1: UID, Class, Lecture & Generate OTP -->
+  <!-- STEP 1: UID, PIN, Class, Lecture & Generate OTP -->
   <div id="step1" class="space-y-3">
     <input type="text" id="uid" placeholder="Enter UID / Roll No (e.g. 22150)" required class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500">
+    
+    <div>
+      <input type="password" id="studentPin" maxlength="4" inputmode="numeric" placeholder="4-Digit Secret PIN (First time: set new)" required class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-indigo-500 tracking-widest font-semibold">
+      <p class="text-[11px] text-gray-500 mt-1 px-1">Pehli waar apna 4-digit PIN set karo. Bhul jaan te teacher nu dasho.</p>
+    </div>
+
     <input type="text" id="studentClass" placeholder="Enter Class (e.g. BCA-5 / BTech-3)" required class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500">
 
     <select id="lecture" required class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500">
@@ -41,7 +47,7 @@
     </select>
 
     <button type="button" id="generateOtpBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-lg font-bold text-lg transition">
-      🔑 Generate OTP on this PC
+      🔑 Verify PIN & Generate OTP
     </button>
   </div>
 
@@ -238,7 +244,7 @@ async function restoreActiveSession() {
       clearActiveSessionLocal();
     }
   } catch (e) {
-    // ignore restore error, keep Step 1 usable
+    // ignore restore error
   }
 }
 
@@ -261,26 +267,50 @@ document.querySelectorAll('.tag-btn').forEach(btn => {
   });
 });
 
-// STEP 1: GENERATE OTP
+// STEP 1: VERIFY / SET STUDENT PIN & GENERATE OTP
 generateOtpBtn.addEventListener('click', async () => {
   errorMsg.classList.add('hidden');
   successMsg.classList.add('hidden');
 
   const rawUid = document.getElementById('uid').value.trim();
   const uid = rawUid.replace(/[.#$[\]\s]/g, '').toUpperCase();
+  const pin = document.getElementById('studentPin').value.trim();
   const studentClass = document.getElementById('studentClass').value.trim().toUpperCase();
   const lecture = document.getElementById('lecture').value;
   const pc = autoPc || pcSelect.value;
 
-  if (!uid || !studentClass || !lecture || !pc) {
-    showError('Please fill UID, Class, Lecture, and PC Number!');
+  if (!uid || !pin || !studentClass || !lecture || !pc) {
+    showError('Please fill UID, 4-Digit PIN, Class, Lecture, and PC Number!');
     return;
   }
 
-  generateOtpBtn.textContent = 'Checking & Generating...';
+  if (!/^\d{4}$/.test(pin)) {
+    showError('❌ PIN must be exactly 4 digits (e.g. 1234)!');
+    return;
+  }
+
+  generateOtpBtn.textContent = 'Verifying PIN...';
   generateOtpBtn.disabled = true;
 
   try {
+    // 1. Check or Set Student Secret PIN
+    const pinRef = ref(db, `studentPins/${uid}`);
+    const pinSnap = await get(pinRef);
+
+    if (pinSnap.exists()) {
+      const savedPin = String(pinSnap.val().pin || '');
+      if (savedPin !== pin) {
+        showError(`❌ Wrong PIN for UID ${uid}! Doosre student da account use nahi kar sakde. Bhul gaye ho taan teacher ton reset karwao.`);
+        return;
+      }
+    } else {
+      await set(pinRef, {
+        pin: pin,
+        setAt: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+      });
+    }
+
+    // 2. Generate or Load OTP Session
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
     const time = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
     const otpRef = ref(db, `otpSessions/${today}/${lecture}/${uid}`);
@@ -319,7 +349,7 @@ generateOtpBtn.addEventListener('click', async () => {
       document.getElementById('displayOtp').textContent = existing.otp;
       step1.classList.add('hidden');
       attendanceForm.classList.remove('hidden');
-      showSuccess(`Existing OTP loaded for ${pc}. Please verify below.`);
+      showSuccess(`PIN Verified! Existing OTP loaded for ${pc}.`);
     } else {
       const newOtp = Math.floor(1000 + Math.random() * 9000).toString();
       await set(otpRef, {
@@ -329,11 +359,14 @@ generateOtpBtn.addEventListener('click', async () => {
       document.getElementById('displayOtp').textContent = newOtp;
       step1.classList.add('hidden');
       attendanceForm.classList.remove('hidden');
+      if (!pinSnap.exists()) {
+        showSuccess(`✅ New 4-Digit PIN set for ${uid}! Agli waar ehi PIN yaad rakhna.`);
+      }
     }
   } catch (err) {
     showError('Error: ' + err.message);
   } finally {
-    generateOtpBtn.textContent = '🔑 Generate OTP on this PC';
+    generateOtpBtn.textContent = '🔑 Verify PIN & Generate OTP';
     generateOtpBtn.disabled = false;
   }
 });
@@ -462,6 +495,7 @@ signOutBtn.addEventListener('click', async () => {
     step3.classList.add('hidden');
     step1.classList.remove('hidden');
     document.getElementById('uid').value = '';
+    document.getElementById('studentPin').value = '';
     document.getElementById('studentClass').value = '';
     document.getElementById('lecture').value = '';
     applyPcLock();
