@@ -39,7 +39,7 @@
             <div class="flex flex-wrap justify-between items-center gap-4">
                 <div>
                     <h1 class="text-3xl font-bold text-gray-800">BFGI Smart Lab</h1>
-                    <p class="text-gray-600 mt-1">Teacher Dashboard Pro - Exit Pass, Teacher Log, Work Log & Complaint Tags</p>
+                    <p class="text-gray-600 mt-1">Teacher Dashboard Pro - Exit Pass, Teacher Log, PIN Reset, Work Log & Complaint Tags</p>
                 </div>
                 <div class="text-right">
                     <p class="text-sm text-gray-500">Date</p>
@@ -90,6 +90,9 @@
                 </button>
                 <button onclick="togglePCManager()" class="bg-purple-600 text-white px-5 py-2.5 rounded-lg hover:bg-purple-700 font-semibold transition flex items-center gap-2">
                     ⚙️ Manage PC Status
+                </button>
+                <button onclick="resetStudentPin()" class="bg-amber-600 text-white px-5 py-2.5 rounded-lg hover:bg-amber-700 font-semibold transition flex items-center gap-2">
+                    🔑 Reset Student PIN
                 </button>
                 <button onclick="endClassSession()" class="bg-red-600 text-white px-5 py-2.5 rounded-lg hover:bg-red-700 font-semibold transition flex items-center gap-2">
                     🔄 End Class / Reset Lab
@@ -233,6 +236,18 @@
         alert('✅ PC Status Saved Successfully!');
         document.getElementById('pcManager').classList.add('hidden');
       });
+    };
+
+    window.resetStudentPin = function() {
+      const rawUid = prompt('Enter Student UID / Roll No to reset PIN (e.g. 22150):');
+      if (!rawUid) return;
+      const uid = rawUid.replace(/[.#$[\]\s]/g, '').toUpperCase();
+      if (!uid) return;
+      if (confirm(`Are you sure you want to reset PIN for UID: ${uid}?\n\nAgli waar student apna nava 4-digit PIN set kar sakega.`)) {
+        set(ref(db, `studentPins/${uid}`), null)
+          .then(() => alert(`✅ PIN Reset ho gaya hai for ${uid}!`))
+          .catch((err) => alert('❌ Error: ' + err.message));
+      }
     };
 
     let flatAttendanceList = [];
